@@ -1,0 +1,14 @@
+{
+  "project_key": "inheritance-shapes-multifile-baseline",
+  "source": "SonarQube",
+  "metrics": {
+    "complexity": null,
+    "cognitive_complexity": null,
+    "code_smells": null,
+    "sqale_index": null,
+    "coverage": null,
+    "sqale_rating": null,
+    "duplicated_lines_density": null
+  },
+  "note": "Plantilla informativa. La baseline real debe generarse con un scan SonarQube de todo el proyecto bajo la clave inheritance-shapes-multifile-baseline ANTES de ejecutar pipeline-multi. El pipeline consulta SonarQube y no sustituye medidas ausentes por cero."
+}

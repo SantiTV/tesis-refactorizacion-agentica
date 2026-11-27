@@ -1,0 +1,22 @@
+{
+  "source_repository": "synthetic (curated for this thesis)",
+  "source_commit": null,
+  "source_module": "com.example.report",
+  "selected_paths": [
+    "src/main/java/com/example/report/ReportBuilder.java",
+    "src/main/java/com/example/report/ReportLine.java",
+    "src/test/java/com/example/report/ReportBuilderTest.java"
+  ],
+  "structural_target": "Cat. 3: Descomposicion y Encapsulamiento",
+  "rationale": "ReportBuilder es una God Class con dos grupos de campos/metodos disjuntos (estilo vs. totales) que no comparten estado, lo que eleva LCOM4 a >= 2 (umbral LCOM4_DECOMPOSITION_THRESHOLD). Ademas expone campos publicos mutables (indent, separator, upperCaseTitle). classify_structure debe etiquetar el escenario como Cat. 3 por LCOM4 alto y por los campos publicos mutables.",
+  "adaptations": [
+    "Codigo sintetico curado a mano, no proviene de un repositorio real.",
+    "POM autocontenido con Maven Compiler, Surefire y JaCoCo alineado al patron del fixture Dijkstra.",
+    "El test usa org.junit.Test (JUnit 4.13.2).",
+    "Los campos publicos mutables son intencionales para habilitar Encapsulate Variable sin romper la API de totales."
+  ],
+  "planted_smells": [
+    "Baja cohesion (LCOM4 >= 2): grupos 'estilo' y 'totales' sin estado compartido.",
+    "Campos publicos mutables: indent, separator, upperCaseTitle."
+  ]
+}

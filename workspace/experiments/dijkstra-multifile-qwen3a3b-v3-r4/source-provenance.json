@@ -1,0 +1,17 @@
+{
+  "source_repository": "https://github.com/eugenp/tutorials",
+  "source_commit": "a3fe553570fe58f80b6cc0893e38ae4c86921169",
+  "source_module": "algorithms-modules/algorithms-miscellaneous-1",
+  "selected_paths": [
+    "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Node.java",
+    "src/test/java/com/baeldung/algorithms/dijkstra/DijkstraAlgorithmLongRunningUnitTest.java"
+  ],
+  "adaptations": [
+    "El POM fue convertido en autocontenido para no depender del parent del monorepo.",
+    "Se conservaron solo las clases y el test del subgrafo Dijkstra.",
+    "El test usa org.junit.Test para alinearse con la dependencia JUnit 4.13.2 del fixture.",
+    "Se añadieron Maven Compiler, Surefire, JaCoCo y propiedades Sonar para el Verifier."
+  ]
+}

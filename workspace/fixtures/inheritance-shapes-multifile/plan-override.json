@@ -1,0 +1,25 @@
+{
+  "target_files": [
+    "src/main/java/com/example/shapes/Shape.java",
+    "src/main/java/com/example/shapes/Rectangle.java",
+    "src/main/java/com/example/shapes/Circle.java"
+  ],
+  "file_plans": {
+    "src/main/java/com/example/shapes/Shape.java": {
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Extract Function",
+          "target_location": "Shape.java -> classify, cadena de condicionales anidados por area y perimetro",
+          "justification": "Separar la clasificacion por tamano y por dispersion en funciones auxiliares privadas para reducir la complejidad cognitiva sin cambiar la cadena de resultados.",
+          "preservation_rules": [
+            "Conservar la firma publica String classify().",
+            "Conservar los metodos abstractos area() y perimeter().",
+            "No cambiar los valores de clasificacion devueltos (tiny-compact, medium-spread, large-spread, etc.).",
+            "No alterar la relacion de herencia entre Shape, Rectangle y Circle."
+          ]
+        }
+      ]
+    }
+  }
+}

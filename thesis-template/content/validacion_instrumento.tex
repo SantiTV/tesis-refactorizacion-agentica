@@ -1,0 +1,266 @@
+\chapter{Validación del Instrumento}
+\label{chap:validacion-instrumento}
+
+La validez de las conclusiones de este estudio depende de que el instrumento registre de manera consistente los cambios realizados por los modelos y aplique los mismos criterios de evaluación en cada ejecución. Por ello, antes de comparar los modelos, se revisaron las mediciones, la repetibilidad de los resultados y la respuesta del Verificador ante cambios conocidos.
+
+Esta validación se centra en el instrumento descrito en el Capítulo~\ref{chap:arquitectura-entorno}: una arquitectura formada por Analizador, Editor y Verificador, con herramientas de análisis, compilación y pruebas. Los antecedentes sobre posibles cambios no deseados en pruebas y sobre resultados que se ajustan demasiado a una suite de pruebas refuerzan la importancia de comprobar también cómo se obtienen las métricas y los veredictos \citep{waseem26refine,cordeiro26empirical,petke24patch,xin17identifying}.
+
+% Texto original reemplazado:
+% En el marco de la tesis es fundamental garantizar la validez y confiabilidad del instrumento de investigación utilizado para evaluar el desempeño de los modelos de lenguaje en tareas de refactorización multiarchivo.
+% La validación del instrumento se llevará a cabo mediante un enfoque mixto que combina métodos cualitativos y cuantitativos, asegurando que los resultados obtenidos sean representativos y consistentes.
+% Si el instrumento fallara en capturar adecuadamente las métricas de desempeño, se podrían obtener conclusiones erróneas sobre la efectividad de los modelos de lenguaje evaluados.
+% Por lo tanto, se implementarán procedimientos rigurosos para validar el instrumento antes de su aplicación en el estudio principal.
+
+\section{Componentes y mediciones del instrumento}
+\label{sec:arquitectura-instrumento}
+
+El instrumento reúne tres componentes con funciones diferenciadas:
+\begin{itemize}
+    \item \textbf{Analizador:} examina el código y genera un plan de refactorización con base en métricas y reglas establecidas.
+    \item \textbf{Editor:} recibe el plan y utiliza el modelo de lenguaje seleccionado para modificar el código dentro de los límites definidos.
+    \item \textbf{Verificador:} comprueba la compilación, ejecuta las pruebas disponibles y compara las mediciones anteriores y posteriores al cambio.
+\end{itemize}
+
+%La descripción detallada de los componentes se encuentra en el Capítulo~\ref{chap:arquitectura-entorno}. SonarQube proporciona las mediciones de calidad utilizadas por el instrumento. La documentación del proyecto también identifica JaCoCo como herramienta de cobertura de pruebas; la herramienta y la fuente efectiva de cada medición deben indicarse junto con los resultados.
+
+% Texto original reemplazado:
+% El instrumento de investigación se basa en una arquitectura multiagente que integra los módulos Analizador, Editor y Verificador.
+% Cada módulo desempeña un papel crucial en la evaluación del desempeño de los modelos de lenguaje, asegurando que las métricas de calidad y las tasas de compilación sean capturadas de manera precisa y consistente.
+% La estructura detallada de estos módulos se presenta en el Capítulo~\ref{chap:arquitectura-entorno}.
+% Analizador: examina el código fuente y genera un plan de refactorización basado en métricas de SonarQube.
+% Editor: realiza las modificaciones necesarias en el código fuente utilizando los modelos de lenguaje.
+% Verificador: valida los cambios, la compilación y las métricas de calidad.
+% Por otro lado, las herramientas de apoyo incluyen SonarQube para análisis estático y JaCoCo para medir cobertura de pruebas unitarias.
+
+% SUGERENCIA: En la versión final, precisar si la cobertura se obtiene de JaCoCo, de SonarQube o de ambos, y describir cómo se relacionan sus mediciones.
+% Esto permite evitar que la introducción de una métrica se interprete como evidencia de una herramienta cuyo uso no esté descrito en el entorno.
+
+\subsection{Métricas de calidad}
+\label{sec:metricas-calidad}
+
+Las mediciones se obtienen antes y después de la refactorización para comparar los cambios. Las métricas consideradas son:
+\begin{itemize}
+    \item \textbf{Complejidad ciclomática:} mide la cantidad de caminos independientes del flujo de control.
+    \item \textbf{Complejidad cognitiva:} representa la dificultad estimada para seguir la lógica del código.
+    \item \textbf{Code smells:} cuenta problemas de código que pueden dificultar su mantenimiento.
+    \item \textbf{Deuda técnica (SQALE Index):} estima el esfuerzo necesario para corregir los problemas detectados.
+    \item \textbf{Cobertura de pruebas:} indica qué parte del código es recorrida por las pruebas ejecutadas.
+    \item \textbf{Duplicated Lines Density:} mide la proporción de líneas duplicadas.
+\end{itemize}
+
+Estas métricas describen aspectos distintos del código. Por ello, el Verificador compara sus variaciones en conjunto y también aplica criterios de compilación y aprobación de pruebas, según el flujo definido en el Capítulo~\ref{chap:arquitectura-entorno}.
+
+% Texto original reemplazado:
+% Estas son mediciones obtenidas a partir de las herramientas de apoyo, permiten evaluar la calidad del código fuente antes y después de la refactorización.
+% Complejidad Ciclomática: mide los caminos linealmente independientes del programa.
+% Complejidad Cognitiva: evalúa la dificultad de comprensión del código.
+% Code Smells: identifica patrones que pueden indicar problemas de diseño o mantenimiento.
+% Deuda Técnica (SQALE Index): estima el esfuerzo necesario para corregir problemas.
+% Cobertura de Pruebas (Coverage): mide el porcentaje de código ejecutado durante las pruebas unitarias.
+% Duplicated Lines Density: evalúa la proporción de líneas duplicadas.
+
+\section{Métodos de validación}
+\label{sec:metodologia-validacion}
+
+La validación descrita en el proyecto considera dos estrategias:
+\begin{itemize}
+    \item \textbf{Pruebas A/A (repetibilidad):} se ejecuta la misma medición sobre el mismo código sin introducir cambios. Luego se comparan las métricas de las ejecuciones para identificar diferencias que no provengan de una refactorización.
+    \item \textbf{Pruebas con resultados conocidos:} se ejecutan refactorizaciones controladas cuyo resultado esperado es conocido y se compara dicho resultado con la respuesta del Verificador.
+\end{itemize}
+
+La primera estrategia permite observar la estabilidad de las mediciones; la segunda permite revisar el comportamiento del Verificador frente a casos definidos. Ninguna de las dos, por sí sola, demuestra que el instrumento cubra todos los casos posibles.
+
+La literatura también advierte que la aprobación de una suite de pruebas no siempre basta para concluir que se conservó el comportamiento, especialmente cuando se modifican las pruebas o el cambio se ajusta solo a los casos evaluados \citep{waseem26refine,cordeiro26empirical,petke24patch,xin17identifying}. En este instrumento, la huella SHA-256 de los archivos de prueba permite detectar si se agregaron, eliminaron o modificaron archivos bajo la ruta registrada por el sistema.
+
+% Texto original reemplazado:
+% Acorde al diseño del instrumento, se decidió que la validación respondería a dos estrategias.
+% Pruebas A/A (Repetibilidad y Estabilidad): ejecución iterativa sobre el mismo código sin modificaciones; si los valores varían entre corridas idénticas, existe ruido o indeterminismo.
+% Uso de pruebas conocidas: probar el agente verificador con pruebas unitarias cuyos resultados esperados sean conocidos.
+
+% SUGERENCIA: Informar cuántas repeticiones se realizaron en cada prueba A/A, qué métricas se compararon y qué diferencias se consideraron aceptables.
+% Para los casos conocidos, añadir una tabla con el cambio aplicado, el resultado esperado y el veredicto registrado.
+
+\section{Hallazgos y correcciones del instrumento}
+\label{sec:hallazgos-correcciones}
+
+Durante la validación se documentaron los siguientes hallazgos y acciones:
+\begin{itemize}
+    \item \textbf{Lecturas incompletas de SonarQube:} algunas métricas se registraban como cero mientras el análisis todavía estaba en curso. El Verificador podía interpretar esos valores como una pérdida de cobertura. Se incorporó una espera hasta que SonarQube informara la finalización de la tarea, antes de procesar las métricas.
+    \item \textbf{Diferencia entre la línea base y las métricas por archivo:} se observaron discrepancias entre la línea base del proyecto y la suma de las métricas individuales. Se ajustó \texttt{compare\_verify.py} para comparar la agregación por archivo con la línea base global.
+    \item \textbf{Efecto de la complejidad ciclomática en el veredicto:} al revisar tres refactorizaciones manuales, se observó que la complejidad ciclomática puede aumentar cuando se agregan métodos, incluso al dividir un método mediante \emph{Extract Function} o al añadir métodos accesores. En esos casos, una mejora en deuda técnica o en \emph{code smells} puede coexistir con un aumento de complejidad, por lo que las métricas deben interpretarse junto con las reglas del Verificador.
+    \item \textbf{Variación de la latencia:} los reintentos del SDK y la variación de disponibilidad de los proveedores pueden influir en el tiempo de respuesta. Para las mediciones reportadas se configuró la política de reintentos en cero y se registraron los tokens de entrada y salida. La latencia sigue siendo una limitación por su variación entre proveedores y ejecuciones.
+\end{itemize}
+
+Estos hallazgos describen ajustes y límites observados en el instrumento; no implican que toda fuente de variación haya sido eliminada.
+
+% Texto original reemplazado:
+% Durante la fase de validación del instrumento, se identificaron varios hallazgos que requerían correcciones para garantizar la validez y confiabilidad de los resultados.
+% Valores en ceros por lecturas incompletas: SonarQube no había terminado el análisis y el verificador rellenaba campos ausentes con ceros; se implementó una espera hasta el término del análisis.
+% Base line inconsistente: se detectaron discrepancias entre un baseline histórico y la suma individual de los archivos; compare_verify.py fue modificado para sumar métricas por archivo y comparar con el baseline global.
+% Caracterización del Gate y Sesgos de SonarQube: se sometieron tres refactorizaciones manuales conocidas.
+% Se observó que SonarQube incrementa en +1 la complejidad ciclomática por cada método nuevo. Extract Function o getters/setters pueden aumentar la complejidad aunque disminuya la deuda técnica y los code smells.
+% Ruido de latencia por reintentos automáticos: se registró la política de reintentos en 0, tokens de entrada y salida y la varianza de latencia como limitación.
+
+% SUGERENCIA: Añadir los identificadores o una breve descripción de las tres refactorizaciones manuales y sus resultados medidos.
+% Conviene respaldar la observación sobre el aumento de complejidad por método con la versión de SonarQube y los registros de esos casos.
+% Para las latencias, reportar el número de ejecuciones y una medida de dispersión solo si esos datos están disponibles.
+
+\subsection{Herramientas de apoyo para la validación}
+\label{sec:herramientas-apoyo-validacion}
+
+Las herramientas descritas para apoyar la validación son:
+\begin{itemize}
+    \item \texttt{project\_baseline.py}: extrae métricas del proyecto desde SonarQube y permite establecer la línea base.
+    \item \texttt{compare\_verify.py}: compara las métricas posteriores de varias ejecuciones y permite realizar la prueba A/A.
+    \item \texttt{summarize\_verify.py}: transforma los registros estructurados del Verificador en tablas de resumen.
+    \item \textbf{Oráculos A y B / Step2-Kit}: conjunto de refactorizaciones controladas para comparar el resultado del Verificador con resultados esperados.
+\end{itemize}
+
+% Texto original reemplazado:
+% Herramientas de apoyo para la validación:
+% project_baseline-py extrae métricas de proyecto en SonarQube y se usa como línea base.
+% compare_verify.py suma y compara métricas por archivo frente al baseline global (Pruebas A/A).
+% summarize_verify.py transforma logs estructurados en tablas comparativas y permite auditar veredictos.
+% Oráculos A y B / Step2-Kit: suite de refactorizaciones patrón controladas por el investigador para evaluar el verificador.
+
+% SUGERENCIA: El nombre del archivo documentado en el repositorio es project_baseline.py; verificar si debe conservarse el nombre project_baseline-py usado en versiones anteriores del documento.
+% Añadir la ubicación o versión de los oráculos y del Step2-Kit si se usarán como evidencia reproducible.
+
+% SUGERENCIA: Esta sección es nueva en la versión 3 y agrupa las corridas que no entran en el lote vigente. Si el comité lo pide, añadir una tabla con una fila por grupo (commit de inicio y criterio), tomando las cifras de reporte-resultados-cat1-4.md.
+\section{Resultados de versiones anteriores del gate y del prompt}
+\label{sec:versiones-anteriores}
+
+Esta sección describe corridas que no forman parte del lote vigente. Se conservan para explicar por qué cambiaron el criterio de aprobación y el prompt, y para justificar qué corridas se excluyen. Los conteos y las causas de cada grupo están en \texttt{reporte-resultados-cat1-4.md} (sección 6, grupos A a H). Las cifras del lote vigente están en el Capítulo~\ref{chap:resultados}.
+
+\subsection{Prompt anterior al commit 947ad36}
+\label{sec:prompt-anterior}
+
+El commit 947ad36 del repositorio \texttt{java\_agent} pidió al Editor devolver también los archivos sin cambios. Se registró el 17 de noviembre de 2026, a las 18:11 (UTC-5). Las corridas de categoría 4 hechas antes de ese commit usan el prompt anterior y se excluyen del lote vigente.
+
+\begin{itemize}
+    \item \textbf{Claude Haiku 5.5 y GLM 4.5 Air, r26 a r30.} Iniciaron entre las 19:50 y las 20:24 UTC del 17 de noviembre de 2026. Los commits de inicio del agente son \texttt{88210b9} (Haiku) y \texttt{82202c1} (GLM). Usaron el Gate versión 4 con el prompt anterior. Cada modelo aprobó sus cinco corridas, todas con el hash \texttt{a7df78d586f9}. Se excluyen por el prompt, no por el gate.
+    \item \textbf{Qwen3 30B-A3B, r26 a r30.} Iniciaron entre las 20:26 y las 20:29 UTC del 17 de noviembre de 2026, con commits de inicio entre \texttt{4ad2cbb} y \texttt{752f9ec}. Las cinco terminaron con \texttt{editor\_output\_invalid}. El modelo adaptó la llamada en \texttt{CheckoutController.java}, pero omitió \texttt{PricingRequest.java}, un archivo que el contrato exigía devolver. El parser rechazó la respuesta antes de compilar. Es un fallo de contrato de salida, no de compilación.
+\end{itemize}
+
+\subsection{Gate versión 3 y recalibración del criterio de categoría 4}
+\label{sec:gate-v3-recalibracion}
+
+Con Gate versión 3, cualquier caída de cobertura rechazaba la corrida. En la categoría 4, el cambio de firma de \texttt{PricingService.quote} deja sin uso el método \texttt{getSku} de \texttt{PricingRequest}, que las pruebas existentes cubrían. El contrato impedía borrar ese método (\texttt{preservation\_constraints}) y los tests estaban fijados por hash. La cobertura bajó 2,6 puntos, mientras que la complejidad y la deuda no cambiaron.
+
+Las corridas de Claude Haiku 5.5 (r21 a r25) y de GLM 4.5 Air (r16 a r20) se rechazaron por \texttt{category\_2\_review} con esa caída. Iniciaron entre las 15:13 y las 16:04 UTC del 17 de noviembre de 2026, con commits de inicio entre \texttt{b37fd11} y \texttt{a520df0}. Las corridas de Qwen3 30B-A3B de la misma etapa (r16 a r20) terminaron con \texttt{editor\_output\_invalid}.
+
+El commit 88210b9 (17 de noviembre de 2026, 14:49 UTC-5) introdujo el Gate versión 4. Este criterio solo cambia el veredicto de la categoría 4 y se describe en la Sección~\ref{sec:gate-cobertura}. Las demás categorías siguen con el veto de cobertura.
+
+Según el registro de recalibración del repositorio (\texttt{.agents/tasks/cat4-gate-recalibrado.md}, commit 88210b9), las diez corridas con Gate versión 3 habrían aprobado con el criterio nuevo. Ese cálculo se hizo fuera de línea, sobre los datos guardados de esas corridas. No se repitieron con Gate versión 4: conservan \texttt{gate\_version} igual a 3.
+
+Antes de estas corridas hubo otras de categoría 4 con Gate versión 3 y prompt anterior (r1 a r15 de los tres modelos). Terminaron sin cambios, sin candidatos, con \texttt{editor\_output\_invalid} o con rechazos de compilación. Su detalle está en el grupo F de \texttt{reporte-resultados-cat1-4.md}.
+
+\subsection{Corridas invalidadas por repositorio sucio o por SonarQube}
+\label{sec:corridas-invalidas}
+
+\begin{itemize}
+    \item \textbf{Categorías 1 a 3, sin tanda (r1 a r5).} Iniciaron entre el 9 y el 14 de noviembre de 2026, con el commit \texttt{dd373c9}. Tienen \texttt{agent\_dirty = true}: el repositorio tenía cambios sin confirmar al lanzar la corrida. Usaron Gate versión 3. Se excluyen por ambas razones (grupo C del reporte).
+    \item \textbf{Tanda v2, categorías 1 a 3.} Son 45 corridas con Gate versión 4, iniciadas desde las 23:15 UTC del 19 de noviembre de 2026, con commits de inicio desde \texttt{ef0d458}. De ellas, 41 terminaron con fallo de SonarQube (\texttt{failure\_stage = sonar}). Las otras cuatro terminaron con errores de salida del Editor, con una corrida sin cambios o con un fallo de pruebas (grupos A y B del reporte). La tanda v3 repitió las 41 corridas con fallo de SonarQube. Las cuatro restantes no entran en v3.
+    \item \textbf{Claude Haiku 5.5, r31 (categoría 4).} Iniciada a las 21:51 UTC del 26 de noviembre de 2026, con commit \texttt{6e3f570}. Falló al autenticarse en SonarQube (error 401): el token \texttt{SONAR\_TOKEN} fue rechazado. La corrida no produjo evaluación y se excluye.
+    \item \textbf{Claude Haiku 5.5, r36 (categoría 4).} Iniciada a las 23:15 UTC del 26 de noviembre de 2026, con commit \texttt{0e4ac00}. Figura como aprobada, pero tiene \texttt{agent\_dirty = true}. Se excluye por repositorio sucio. Por esta razón, el lote vigente de Claude Haiku 5.5 empieza en r37.
+\end{itemize}
+
+En resumen, el lote vigente excluye las corridas hechas con un prompt anterior a 947ad36, con Gate versión 3, con repositorio sucio o con fallo de SonarQube.
+
+\section{Conclusiones de la validación}
+\label{sec:conclusiones-validacion-instrumento}
+
+La validación permitió identificar y corregir problemas en la lectura de métricas y en la comparación de líneas base, además de hacer explícitos límites relacionados con la complejidad ciclomática y la latencia. Las pruebas A/A y los casos con resultados conocidos proporcionan formas complementarias de revisar la estabilidad y el comportamiento del instrumento. Por tanto, las conclusiones de la comparación entre modelos deben interpretarse dentro de estas condiciones y de las limitaciones señaladas.
+
+% Texto original reemplazado:
+% En conclusión, este trabajo entrega un marco de evaluación de alta precisión, completamente auditado y libre de las distorsiones metodológicas presentes en la literatura reciente.
+% Habiéndose calibrado la balanza y demostrado su estabilidad, el sistema queda habilitado para proceder a la fase de experimentación comparativa entre modelos de menor escala y modelos de frontera con total garantía de rigor científico.
+
+% SUGERENCIA: Cuando se disponga del resumen final de las pruebas A/A y los oráculos, incluir sus resultados cuantitativos aquí.
+% Evitar afirmar que el instrumento está libre de sesgos o que garantiza rigor total; describir las comprobaciones realizadas y las limitaciones que permanecen.
+
+% TEXTO ORIGINAL COMPLETO DEL CAPÍTULO (referencia; se conserva comentado):
+% \chapter{Validación del Instrumento}
+% \label{chap:validacion-instrumento}
+%
+% En el marco de la tesis es fundamental garantizar la validez y confiabilidad del instrumento de investigación utilizado para evaluar el desempeño de los modelos de lenguaje en tareas de refactorización multiarchivo.
+% La validación del instrumento se llevará a cabo mediante un enfoque mixto que combina métodos cualitativos y cuantitativos, asegurando que los resultados obtenidos sean representativos y consistentes.
+% Si el instrumento fallara en capturar adecuadamente las métricas de desempeño, se podrían obtener conclusiones erróneas sobre la efectividad de los modelos de lenguaje evaluados.
+% Por lo tanto, se implementarán procedimientos rigurosos para validar el instrumento antes de su aplicación en el estudio principal.
+%
+% \subsection{Arquitectura del isntrumento}
+% \label{sec:arquitectura-instrumento}
+%
+% El instrumento de investigación se basa en una arquitectura multiagente que integra los módulos Analizador, Editor y Verificador.
+% Cada módulo desempeña un papel crucial en la evaluación del desempeño de los modelos de lenguaje, asegurando que las métricas de calidad y las tasas de compilación sean capturadas de manera precisa y consistente.
+% La estructura detallada de estos módulos se presenta en el
+% Capítulo~\ref{chap:arquitectura-entorno}.
+% \begin{itemize}
+%     \item \textbf{Analizador:} Este módulo se encarga de examinar el código fuente y generar un plan de refactorización basado en las métricas de calidad obtenidas de SonarQube. Su función es identificar áreas del código que requieren mejoras y proporcionar directrices claras para el Editor.
+%     \item \textbf{Editor:} El Editor recibe las instrucciones del Analizador y realiza las modificaciones necesarias en el código fuente utilizando los modelos de lenguaje. Su desempeño se evaluará en términos de la calidad del código refactorizado y la tasa de compilación exitosa.
+%     \item \textbf{Verificador:} Este módulo valida los cambios realizados por el Editor, asegurando que las transformaciones sean correctas y que no se introduzcan errores adicionales. Además, verifica que las métricas de calidad mejoren después de la refactorización.
+% \end{itemize}
+%
+% Por otro lado y como parte importante del intrumento estan las herramientas de apoyo, que incluyen SonarQube para el análisis estatico del codigo fuente y JaCoCo para la medición de la cobertura de pruebas unitarias. Estas herramientas proporcionan métricas objetivas que complementan la evaluación realizada por los módulos del instrumento, garantizando una validación integral del desempeño de los modelos de lenguaje en el contexto de la refactorización multiarchivo.
+%
+% \subsection{Metricas de calidad}
+% \label{sec:metricas-calidad}
+%
+% Estas son mediciones obtenidas a partir de las herrameintas de apoyo, permiten evaluar la calidad del codigo fuente antes y despues de la refactorización, proporcionando una base objetica para comparar el desempeño de los modelos de lenguaje. Las metricas de calidad son:
+% \begin{itemize}
+%     \item \textbf{Complejidad Ciclomática:} Mide la complejidad del flujo de control del código, indicando el número de caminos linealmente independientes a través del programa.
+%     \item \textbf{Complejidad Cognitiva:} Evalúa la dificultad de comprensión del código, considerando factores como la anidación de estructuras y la cantidad de operadores lógicos.
+%     \item \textbf{Code Smells:} Identifica patrones en el código que pueden indicar problemas de diseño o mantenimiento, como métodos largos o clases con demasiadas responsabilidades.
+%     \item \textbf{Deuda Técnica (SQALE Index):} Proporciona una estimación del esfuerzo necesario para corregir los problemas identificados en el código, reflejando la calidad general del software.
+%     \item \textbf{Cobertura de Pruebas (Coverage):} Mide el porcentaje de código ejecutado durante las pruebas unitarias, indicando la efectividad de las pruebas implementadas.
+%     \item \textbf{Duplicated Lines Density:} Evalúa la proporción de líneas de código duplicadas, lo que puede afectar la mantenibilidad y aumentar el riesgo de errores.
+% \end{itemize}
+%
+% \section{Metodología de Validación}
+% \label{sec:metodologia-validacion}
+%
+% Acorde al diseño del instrumento, se decidio que la validacion va a responder a las siguientes dos estrategias:
+% \begin{itemize}
+%     \item \textbf{Pruebas A/A (Repetibilidad y Estabilidad):} Ejecución iterativa sobre el mismo codigo sin modificaciones. Si los valores varian entre corridas identicas, se demuestra presencia de ruido o indeterminismo en el instrumento, lo que compromete la validez de los resultados.
+%     \item \textbf{Uso de pruebas conocidas: } Probar el agente verificador con un conjunto de pruebas unitarias que tengan resultados esperados conocidos. Esto permite evaluar la precisión y confiabilidad del instrumento al comparar los resultados obtenidos con los resultados esperados.
+% \end{itemize}
+%
+% \section{Hallazgos y Correciones del Instrumento}
+% \label{sec:hallazgos-correcciones}
+%
+% Durante la fase de validación del instrumento, se identificaron varios hallazgos que requerían correcciones para garantizar la validez y confiabilidad de los resultados. Entre los hallazgos más relevantes se incluyen:
+% \begin{itemize}
+%     \item \textbf{Valores en ceros por lecturas incompletas:} El sistema registraba metricas en valor 0 y rechazaba las ejecuciones argumentando "Perdida total de cobertura". La causa era que el verificador procesaba la respuesta de SonarQube antes de que el motor de computo finalizara el análisis estatico, rellenando los campos ausentes con ceros. La corrección consistió en implementar una espera activa hasta que SonarQube completara el análisis, asegurando que todas las métricas fueran capturadas correctamente antes de proceder con la evaluación.
+%     \item \textbf{Base line incosistente:} Se detectaron discrepancias entre un baseline histórico y la suma individual de los archivos. La correción implicó a \scode{compare\_verify.py} para que sumara las metricas de cada archivo y comparara con el baseline global, asegurando la consistencia de los resultados.
+%     \item \textbf{Caracterización del Gate y Sesgos de SonarQube:} Para determinar el comportameinto del Verificador, se sometieron tres refactorizaciones manuales conocidas.
+%     Se observó que SonarQube incrementa en +1 la complejidad cilomatica por cada metodo nuevo. Por tanto, aplicar buenas practicas como dividir un metodo extenso (Extrarct Function) o crear metodos accesores (Getters/Setters) puede resultar en un aumento de la complejidad ciclomática, lo que podría llevar a un veredicto de rechazo del Gate, incluso si la deuda técnica y los code smells han disminuido. Este hallazgo resalta la necesidad de considerar el impacto de las métricas individuales en el veredicto final y ajustar los criterios de evaluación en consecuencia.
+%     \item \textbf{Ruido de latencia por reintentos automaticos:} Los reintentos transparentes del SDK de modelos y las volatilidad de servidores gratuitos sesgan las mediciones de tiempo de respuesta. Se registro explicito la politica de reintentos en 0, luego se registro los tokens de entrada y salidad. Ademas se delcara la varianza de la altencia como una una limitación del estudio.
+% \end{itemize}
+%
+% \begin{table}[ht]
+% \end{table}
+%
+% \section{Herramientas de apoyo para la validación}
+% \label{sec:herramientas-apoyo-validacion}
+%
+% \table{tab:herramientas-apoyo-validacion}
+% \begin{tabular}{|l|l|l|}
+% \hline
+% \textbf{Herramienta} & \textbf{Propósito} & \textbf{Uso en la Validación} \\
+% \hline
+% \textbf{project\_baseline-py} & Extrae metricas a nivel de proyecto en SonarQube & Se utiliza como linea base para comparar los resultados. \\
+% \hline
+% \textbf{compare_verify.py} & Suma y compara métricas por archivo frente al baseline global (Pruebas A/A). & Permite validar la coherencia y repetibilidad. \\
+% \hline
+% \textbf{summarize\_verify.py} & Transforma los logs estructurados del verificador en tablas comparativas. & Auditoria de veredictos. \\
+% \hline
+% \textbf{Oráculos A y B / Step2-Kit} & Suite de refactorizaciones patrón controladas por el investigador. & Permite evaluar la precisión del verificador frente a resultados esperados. \\
+% \hline
+% \end{tabular}
+%
+% \section{Conclusiones de la Validación del Instrumento}
+% \label{sec:conclusiones-validacion-instrumento}
+%
+% En conclusión, este trabajo entrega un marco de evaluación de alta precisión, completamente auditado y libre de las distorsiones metodológicas presentes en la literatura reciente (tales como la degradación no detectada de suites de prueba o el patch overfitting). Habiéndose calibrado la balanza y demostrado su estabilidad, el sistema queda habilitado para proceder a la fase de experimentación comparativa entre modelos de menor escala y modelos de frontera con total garantía de rigor científico.
+
+\endinput

@@ -1,0 +1,149 @@
+{
+  "schema_version": 2,
+  "run_id": "4ba44274-a082-4ad9-b839-e5bf250029d9",
+  "started_at": "2026-11-20T02:08:05.523471+00:00",
+  "finished_at": "2026-11-20T02:08:55.350338+00:00",
+  "command": "pipeline-multi",
+  "task_id": "dijkstra-multifile",
+  "repetition": 5,
+  "plan_mode": "auto",
+  "plan_override_sha256": null,
+  "plan_sha256": "b278835bd56c1fe35120dcccea7f586c99e77735ea8f14d74fd29bff368ea0a5",
+  "target_files": [
+    "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Node.java"
+  ],
+  "baseline_missing_metrics": [],
+  "model": "anthropic/claude-haiku-5.5",
+  "model_returned": "anthropic/claude-haiku-5.5",
+  "provider_host": "openrouter.ai",
+  "temperature": 0,
+  "max_tokens": 8192,
+  "extra_body": null,
+  "finish_reasons": [
+    "stop"
+  ],
+  "truncated": false,
+  "usage_available": true,
+  "tokens_in": 5193,
+  "tokens_out": 3271,
+  "reasoning_tokens": 1285,
+  "editor_latency_s": 12.636498899999424,
+  "editor_calls": [
+    {
+      "files": [
+        "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java",
+        "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java",
+        "src/main/java/com/baeldung/algorithms/dijkstra/Node.java"
+      ],
+      "tokens_in": 5193,
+      "tokens_out": 3271,
+      "editor_latency_s": 12.636498899999424,
+      "finish_reason": "stop"
+    }
+  ],
+  "system_prompt_sha256": "3a7d46e4d9b0e5b7199063a08e959868b02994906d78ea3bb10b67b687b2bda8",
+  "user_prompt_sha256": "358d1acbd12a3b76c09a8b9e12b5b2fca2361b19d7be3fc2a31b2bf579b2eabb",
+  "fixture_commit": "00c76447fe52c58a6655092625025bfa45310be2",
+  "fixture_dirty_at_start": false,
+  "agent_commit": "00c76447fe52c58a6655092625025bfa45310be2",
+  "agent_dirty": false,
+  "gate_version": "4",
+  "metrics_scope": "project",
+  "sdk_max_retries": 2,
+  "sonar_version": "9.9.8.100196",
+  "jdk_version": "22.0.2",
+  "maven_version": "Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)\nMaven home: C:\\ProgramData\\chocolatey\\lib\\maven\\apache-maven-3.10.0\nJava version: 22.0.2, vendor: Oracle Corporation, runtime: C:\\Program Files\\Java\\jdk-22\nDefault locale: es_MX, platform encoding: UTF-8, time zone: America/Bogota\nOS name: \"windows 11\", version: \"10.0\", arch: \"amd64\", family: \"windows\"",
+  "python_version": "3.13.1",
+  "tests_tree_sha256_before": "602609cc1029812858b895b8ee076df2d73406035d68e1420e73f5e0894c35b9",
+  "tests_tree_sha256_after": "602609cc1029812858b895b8ee076df2d73406035d68e1420e73f5e0894c35b9",
+  "tests_modified": false,
+  "plan_contract_version": "v2.0-final",
+  "contract_sha256": "ee6c04e7321e2a718b9699a167479011f5751daca17ee1e6ef7c48cdc2819c30",
+  "structural_categories": [
+    "Cat. 2: Reubicación y Acoplamiento",
+    "Cat. 3: Descomposición y Encapsulamiento"
+  ],
+  "dependent_context_files": [],
+  "test_file_hashes": {
+    "src/test/java/com/baeldung/algorithms/dijkstra/DijkstraAlgorithmLongRunningUnitTest.java": "e5f5087255a32bb4c784cc8f5a036abb8ebb4d671b82fc66963789137b1bf17c"
+  },
+  "dependency_tool_version": "22.0.2",
+  "analysis_warnings": [],
+  "status": "approved",
+  "failure_stage": "none",
+  "baseline_project_key": "eugenp-dijkstra-multifile-baseline",
+  "result_project_key": "eugenp-dijkstra-multifile-haiku55-v3-r5",
+  "changed_files": [
+    "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java"
+  ],
+  "recorded_at": "2026-11-20T02:08:55.350276+00:00",
+  "compile_success": true,
+  "tests_success": true,
+  "rollback_performed": false,
+  "verifier_metrics_scope": "project",
+  "evaluation_category": "approved",
+  "net_code_smells_removed": 1,
+  "refactoring_miner_status": "completed",
+  "refactoring_miner_error": null,
+  "refactoring_operations": [
+    {
+      "type": "Rename Method",
+      "description": "Rename Method private CalculateMinimumDistance(evaluationNode Node, edgeWeigh Integer, sourceNode Node) : void renamed to private calculateMinimumDistance(evaluationNode Node, edgeWeigh Integer, sourceNode Node) : void in class com.baeldung.algorithms.dijkstra.Dijkstra",
+      "leftSideLocations": [
+        {
+          "filePath": "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java",
+          "startLine": 35,
+          "endLine": 43,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "original method declaration",
+          "codeElement": "private CalculateMinimumDistance(evaluationNode Node, edgeWeigh Integer, sourceNode Node) : void"
+        }
+      ],
+      "rightSideLocations": [
+        {
+          "filePath": "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java",
+          "startLine": 35,
+          "endLine": 43,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "renamed method declaration",
+          "codeElement": "private calculateMinimumDistance(evaluationNode Node, edgeWeigh Integer, sourceNode Node) : void"
+        }
+      ]
+    }
+  ],
+  "churn_added_lines": 2,
+  "churn_deleted_lines": 2,
+  "no_candidates": false,
+  "verification_reasons": [],
+  "metrics_before": {
+    "cyclomatic_complexity": 22.0,
+    "cognitive_complexity": 10.0,
+    "code_smells_count": 9,
+    "sqale_index_minutes": 32.0,
+    "test_coverage_pct": 89.0,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "metrics_after": {
+    "cyclomatic_complexity": 22.0,
+    "cognitive_complexity": 10.0,
+    "code_smells_count": 8.0,
+    "sqale_index_minutes": 27.0,
+    "test_coverage_pct": 89.0,
+    "duplicated_lines_density": 0.0
+  },
+  "deltas": {
+    "cyclomatic_complexity": 0.0,
+    "cognitive_complexity": 0.0,
+    "code_smells_count": -1.0,
+    "sqale_index_minutes": -5.0,
+    "test_coverage_pct": 0.0,
+    "duplicated_lines_density": 0.0
+  }
+}

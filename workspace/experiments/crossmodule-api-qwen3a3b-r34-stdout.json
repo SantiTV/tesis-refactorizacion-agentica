@@ -1,0 +1,138 @@
+{
+  "status": "rejected",
+  "model": "qwen/qwen3-30b-a3b-instruct-2507",
+  "plan": {
+    "plan_contract_version": "v2.0-final",
+    "target_files": [
+      "src/main/java/com/example/pricing/PricingService.java",
+      "src/main/java/com/example/pricing/PricingRequest.java"
+    ],
+    "plan_mode": "auto",
+    "plan_override_sha256": null,
+    "baseline_project_metrics": {
+      "cyclomatic_complexity": 14.0,
+      "cognitive_complexity": 8.0,
+      "code_smells_count": 1,
+      "sqale_index_minutes": 5.0,
+      "test_coverage_pct": 94.7,
+      "maintainability_rating": "1.0",
+      "duplicated_lines_density": 0.0
+    },
+    "dependent_context_files": [
+      "src/main/java/com/example/checkout/CheckoutController.java"
+    ],
+    "preservation_constraints": [
+      "public class com.example.pricing.PricingService",
+      "public com.example.pricing.PricingService#<init>(double)",
+      "public class com.example.pricing.PricingRequest",
+      "public com.example.pricing.PricingRequest#<init>(String,int)",
+      "public com.example.pricing.PricingRequest#getSku(): String",
+      "public com.example.pricing.PricingRequest#getQuantity(): int"
+    ],
+    "preservation_exclusions": [
+      "public com.example.pricing.PricingService#quote(String,int,double,double,boolean): double",
+      "public com.example.pricing.PricingService#quote(PricingRequest,double,double,boolean): double"
+    ],
+    "test_file_hashes": {
+      "src/test/java/com/example/checkout/CheckoutControllerTest.java": "633a5741d39055d37f2242d35d312382f29d021fe30ea115e3dfb96ebe889361"
+    },
+    "structural_categories": [
+      "Cat. 2: Reubicación y Acoplamiento",
+      "Cat. 4: Reescritura de API Cross-Module"
+    ],
+    "structural_evidence": {
+      "Cat. 2: Reubicación y Acoplamiento": [
+        "src/main/java/com/example/pricing/PricingService.java -> src/main/java/com/example/pricing/PricingRequest.java"
+      ],
+      "Cat. 4: Reescritura de API Cross-Module": [
+        "src/main/java/com/example/checkout/CheckoutController.java -> src/main/java/com/example/pricing/PricingRequest.java, src/main/java/com/example/pricing/PricingService.java"
+      ]
+    },
+    "dependency_graph": {
+      "tool": "jdeps",
+      "tool_version": "22.0.2",
+      "granularity": "class",
+      "classes_dir": "target/classes",
+      "file_edges": {
+        "src/main/java/com/example/checkout/CheckoutController.java": [
+          "src/main/java/com/example/pricing/PricingRequest.java",
+          "src/main/java/com/example/pricing/PricingService.java"
+        ],
+        "src/main/java/com/example/pricing/PricingService.java": [
+          "src/main/java/com/example/pricing/PricingRequest.java"
+        ]
+      },
+      "unmapped_classes": []
+    },
+    "analysis_warnings": [],
+    "file_plans": {
+      "src/main/java/com/example/pricing/PricingService.java": {
+        "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\crossmodule-api-qwen3a3b-r34\\src\\main\\java\\com\\example\\pricing\\PricingService.java",
+        "baseline_metrics": {
+          "cyclomatic_complexity": 8.0,
+          "cognitive_complexity": 8.0,
+          "code_smells_count": 1,
+          "sqale_index_minutes": 5.0,
+          "test_coverage_pct": 92.3,
+          "maintainability_rating": "1.0",
+          "duplicated_lines_density": 0.0
+        },
+        "refactoring_plan": [
+          {
+            "step": 1,
+            "technique": "Remove Unused Parameter",
+            "target_location": "PricingService.java -> quote -> Remove this unused method parameter \"sku\".",
+            "justification": "Eliminar un parámetro que el método no usa.",
+            "preservation_rules": [
+              "Modificar únicamente la zona indicada por el plan.",
+              "No eliminar lógica, anotaciones ni aserciones."
+            ]
+          }
+        ]
+      },
+      "src/main/java/com/example/pricing/PricingRequest.java": {
+        "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\crossmodule-api-qwen3a3b-r34\\src\\main\\java\\com\\example\\pricing\\PricingRequest.java",
+        "baseline_metrics": {
+          "cyclomatic_complexity": 3.0,
+          "cognitive_complexity": 0.0,
+          "code_smells_count": 0,
+          "sqale_index_minutes": 0.0,
+          "test_coverage_pct": 100.0,
+          "maintainability_rating": "1.0",
+          "duplicated_lines_density": 0.0
+        },
+        "refactoring_plan": []
+      }
+    }
+  },
+  "verification": {
+    "approved": false,
+    "compile_success": false,
+    "tests_success": false,
+    "sonar_success": false,
+    "tests_modified": false,
+    "modified_test_files": [],
+    "metrics_scope": "project",
+    "evaluation_category": "not_evaluated",
+    "net_code_smells_removed": null,
+    "refactoring_miner_status": "not_run",
+    "refactoring_miner_error": null,
+    "refactoring_operations": [],
+    "churn_added_lines": 0,
+    "churn_deleted_lines": 0,
+    "metrics": {},
+    "reasons": [
+      "La compilación falló; no se ejecutan tests ni SonarQube."
+    ],
+    "compile_output": "[ERROR] COMPILATION ERROR : \n[ERROR] /C:/Users/Usuario/Documents/Tesis/java_agent/workspace/experiments/crossmodule-api-qwen3a3b-r34/src/main/java/com/example/checkout/CheckoutController.java:[28,30] no suitable method found for quote(java.lang.String,int,double,double,boolean)\n    method com.example.pricing.PricingService.quote(int,double,double,boolean) is not applicable\n      (actual and formal argument lists differ in length)\n    method com.example.pricing.PricingService.quote(com.example.pricing.PricingRequest,double,double,boolean) is not applicable\n      (actual and formal argument lists differ in length)\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.12.1:compile (default-compile) on project crossmodule-api-multifile: Compilation failure\n[ERROR] /C:/Users/Usuario/Documents/Tesis/java_agent/workspace/experiments/crossmodule-api-qwen3a3b-r34/src/main/java/com/example/checkout/CheckoutController.java:[28,30] no suitable method found for quote(java.lang.String,int,double,double,boolean)\n[ERROR]     method com.example.pricing.PricingService.quote(int,double,double,boolean) is not applicable\n[ERROR]       (actual and formal argument lists differ in length)\n[ERROR]     method com.example.pricing.PricingService.quote(com.example.pricing.PricingRequest,double,double,boolean) is not applicable\n[ERROR]       (actual and formal argument lists differ in length)\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\n",
+    "test_output": "",
+    "sonar_output": ""
+  },
+  "backups": {
+    "src/main/java/com/example/pricing/PricingService.java": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\crossmodule-api-qwen3a3b-r34\\.java_agent_backups\\src\\main\\java\\com\\example\\pricing\\PricingService.java"
+  },
+  "changed_files": [
+    "src/main/java/com/example/pricing/PricingService.java"
+  ],
+  "rollback_performed": true
+}

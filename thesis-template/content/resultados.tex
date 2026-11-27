@@ -1,0 +1,483 @@
+\chapter{Resultados}
+\label{chap:resultados}
+
+\section{Configuración de la muestra y criterios de validez}
+\label{sec:analisis-comparativo-modelos}
+
+Este capítulo presenta los resultados de la evaluación de tres modelos de lenguaje en cuatro tareas de refactorización de código Java. La comparación aplica la arquitectura descrita en el Capítulo~\ref{chap:arquitectura-entorno} y los criterios del instrumento descritos en el Capítulo~\ref{chap:validacion-instrumento}.
+
+Los modelos registrados en el conjunto de datos son GLM 4.5 Air (\texttt{glm45air}), Claude Haiku 5.5 (\texttt{haiku55}) y Qwen3 30B-A3B (\texttt{qwen3a3b}). Las cuatro categorías corresponden a los fixtures inheritance-shapes, dijkstra-multifile, godclass-report y crossmodule-api. Las corridas se realizaron con temperatura 0. Las 56 corridas del lote vigente registran SonarQube 9.9.8.100196, JDK 22.0.2 y temperatura 0. En 54 de ellas, \texttt{tests\_modified} es falso; en las dos corridas con error de salida del Editor ese campo no tiene valor.
+
+En la carpeta \texttt{workspace/experiments} hay 219 entradas, de las cuales 218 tienen \texttt{metrics.json}; la restante (PREF-r1) no tiene métricas. Dentro de esas 218, 208 corresponden a las categorías 1 a 4 y a los tres modelos de la muestra: 68 GLM 4.5 Air, 73 Claude Haiku 5.5 y 67 Qwen3 30B-A3B. Las otras 10 son tres corridas de tareas no incluidas en el estudio y siete de modelos distintos a los de la muestra.
+
+% SUGERENCIA: Confirmar si la corrida \texttt{dijkstra-multi-glm45-r1} cuenta como GLM 4.5 Air. Su registro dice \texttt{glm-4.5-air}, sin el prefijo \texttt{z-ai/}, y por eso queda fuera del alcance. Si cuenta, el alcance sería 209 corridas y fuera de alcance serían 9.
+% Texto anterior (version 3):
+% SUGERENCIA: El conteo de carpetas no se cita aquí. La carpeta experiments tiene 219 entradas (218 con metrics.json) y el reporte habla de 205 carpetas clasificadas; conviene aclarar la diferencia antes de la versión final.
+
+El reporte consolidado clasifica 56 corridas como válidas: 36 aprobadas, 18 rechazadas y 2 con error de salida del Editor. Las categorías 1 a 3 usan el lote v3, que repitió las corridas con fallo de SonarQube de la tanda v2. La categoría 4 usa el lote de Gate versión 4 con el prompt multiarchivo posterior al commit 947ad36, con cinco corridas por modelo. La celda de Qwen3 30B-A3B de la categoría 2 tiene tres corridas válidas, no cinco. Las corridas hechas con un gate o un prompt anteriores se describen en la Sección~\ref{sec:versiones-anteriores}.
+
+% Texto anterior (version 2):
+% El reporte consolidado examinó 205 carpetas de ejecución y clasificó 56 como válidas para el análisis: 37 aprobadas, 17 rechazadas y 2 con error de salida del Editor. Para las categorías 1 a 3 se consideró el lote v3, que repitió corridas que habían presentado fallas de SonarQube en la tanda anterior. Para la categoría 4 se consideró el lote oficial de Gate v4, con cinco corridas por modelo. La celda Qwen de la categoría 2 cuenta con tres corridas válidas, no cinco.
+
+Por tanto, las tasas de aprobación que se presentan a continuación se calculan sobre las corridas válidas de cada celda. Las corridas con error se incluyen en el total válido, pero no se cuentan como aprobadas. Esta elección y el tamaño reducido de algunas celdas hacen que la comparación sea descriptiva y no una prueba estadística de superioridad entre modelos.
+
+% Texto original reemplazado:
+% En este capítulo se abordarán los resultados obtenidos en las pruebas realizadas a tres modelos que para el experimento cumplieron requisitos indispensables.
+% Entre estos están cumplir con arquitectura MOE (Mixture of Experience) y una línea base comercial. Además fue necesario contar con modelos eficientes orientados a ciclos agénticos iterativos.
+% Los modelos seleccionados representan una escalera de cómputo efectivo por token y están disponibles en OpenRouter.
+% Qwen3-30B-A3B: representa el umbral mínimo viable en arquitectura MoE, capaz de ejecutarse en hardware local y con 30.5B parámetros totales.
+% GLM-4.5-Air: representa un escalón intermedio de código abierto, 106B parámetros totales con 12B activos.
+% Claude Haiku 5.5: actúa como referencia dentro de la familia ligera de Anthropic.
+% Los tres modelos provienen de distintos laboratorios con pipelines de preentrenamiento y alineación independientes.
+% El diseño experimental contempló cinco repeticiones independientes por combinación de categoría y modelo, con temperatura 0.
+% El texto original no especificaba los filtros aplicados al registro histórico de corridas.
+
+\subsection{Tareas evaluadas}
+\label{sec:tareas-evaluadas}
+
+Las categorías representan tareas de diferente tipo: la categoría 1 aborda condicionales en una jerarquía de clases; la categoría 2 evalúa un cambio de nombre en el algoritmo de Dijkstra; la categoría 3 solicita reorganizar código de una clase con muchas responsabilidades; y la categoría 4 evalúa un cambio de firma que debe propagarse entre archivos.
+
+En particular, aunque la categoría 2 corresponde a un fixture multiarchivo, la solución aprobada fue un cambio acotado al nombre de un método en \texttt{Dijkstra.java}. La categoría 4 sí requiere actualizar archivos relacionados: el cambio aprobado modifica \texttt{PricingService.java} y su uso en \texttt{CheckoutController.java}.
+
+La Tabla~\ref{tab:tareas-evaluadas} resume las cuatro tareas. Indica el fixture, el archivo que el plan de cada corrida señala como objetivo, la transformación pedida y el rasgo que aumenta la dificultad. Permite distinguir los cambios locales de los que deben propagarse a otros archivos.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Tareas evaluadas: fixture, archivo objetivo, transformación pedida y rasgo que aumenta la dificultad.}
+\label{tab:tareas-evaluadas}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l@{\hspace{5pt}}l@{\hspace{5pt}}l@{\hspace{5pt}}l@{\hspace{5pt}}l}
+\toprule
+\textbf{Categoría} & \textbf{Fixture} & \textbf{Archivo objetivo} & \textbf{Transformación pedida} & \textbf{Rasgo que aumenta la dificultad} \\
+\midrule
+\shortstack[l]{1. Jerarquía\\y herencia} & \shortstack[l]{\texttt{inheritance-}\\\texttt{shapes-multifile}} & \shortstack[l]{\texttt{Shape.java}\\(clase base; el plan\\no cambia las subclases)} & \shortstack[l]{\textit{Extract Function} sobre\\el método que SonarQube\\reporta en la clase base} & \shortstack[l]{Condicionales anidados\\en \texttt{classify()}, de la\\clase base que heredan\\dos subclases} \\
+\shortstack[l]{2. Reubicación y\\acoplamiento} & \shortstack[l]{\texttt{eugenp-}\\\texttt{dijkstra-}\\\texttt{multifile}} & \shortstack[l]{\texttt{Dijkstra.java}\\(el plan no cambia\\Graph ni Node)} & \shortstack[l]{Renombrar el método\\\texttt{CalculateMinimum}\\\texttt{Distance} a minúscula\\inicial} & \shortstack[l]{Nombre en mayúscula\\inicial. El fixture es\\multiarchivo, pero el\\cambio queda en un archivo} \\
+\shortstack[l]{3. Descomposición y\\encapsulamiento} & \shortstack[l]{\texttt{godclass-report-}\\\texttt{multifile}} & \shortstack[l]{\texttt{ReportBuilder.java}\\(el plan no cambia\\\texttt{ReportLine.java})} & \shortstack[l]{\textit{Extract Function} sobre\\el método que SonarQube\\reporta en la clase} & \shortstack[l]{Dos grupos de campos sin\\estado compartido\\(LCOM4 = 2) y tres campos\\públicos mutables} \\
+\shortstack[l]{4. Reescritura de API\\cross-module} & \shortstack[l]{\texttt{crossmodule-api-}\\\texttt{multifile}} & \shortstack[l]{\texttt{PricingService.java}\\(el plan no cambia\\\texttt{PricingRequest.java})} & \shortstack[l]{Quitar el parámetro\\\texttt{sku}, no usado, de\\\texttt{quote} y actualizar\\sus llamadas} & \shortstack[l]{La llamada está en\\\texttt{CheckoutController},\\de otro paquete. Si no se\\actualiza, no compila} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% Texto anterior (version 3):
+% SUGERENCIA: Añadir una breve tabla de las cuatro tareas con el archivo objetivo, la transformación solicitada y el rasgo que aumenta su dificultad.
+% Esto ayudaría a distinguir los cambios locales de los cambios que deben propagarse a otros archivos.
+
+\section{Desempeño por categoría y modelo}
+\label{sec:desempeno-categorias-modelos}
+
+La Tabla~\ref{tab:aprobacion-modelos-categoria} resume las corridas válidas, las aprobaciones y la cantidad de resultados distintos según el hash normalizado del código.
+
+\begin{table}[htbp]
+\centering
+\caption{Aprobaciones y hashes normalizados por categoría y modelo; total global deduplicado.}
+\label{tab:aprobacion-modelos-categoria}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Categoría} & \textbf{Modelo} & \textbf{Válidas} & \textbf{Aprobadas} & \textbf{Hashes únicos} \\
+\midrule
+1 & GLM 4.5 Air & 5 & 2 (40\,\%) & 2 \\
+1 & Claude Haiku 5.5 & 5 & 5 (100\,\%) & 5 \\
+1 & Qwen3 30B-A3B & 5 & 5 (100\,\%) & 3 \\
+2 & GLM 4.5 Air & 5 & 5 (100\,\%) & 1 \\
+2 & Claude Haiku 5.5 & 5 & 5 (100\,\%) & 1 \\
+2 & Qwen3 30B-A3B & 3 & 2 (66,7\,\%) & 1 \\
+3 & GLM 4.5 Air & 4 & 0 (0\,\%) & 0 \\
+3 & Claude Haiku 5.5 & 5 & 1 (20\,\%) & 1 \\
+3 & Qwen3 30B-A3B & 4 & 1 (25\,\%) & 1 \\
+4 & GLM 4.5 Air & 5 & 4 (80\,\%) & 2 \\
+4 & Claude Haiku 5.5 & 5 & 5 (100\,\%) & 1 \\
+4 & Qwen3 30B-A3B & 5 & 1 (20\,\%) & 1 \\
+\midrule
+Total & GLM 4.5 Air & 19 & 11 (57,9\,\%) & --- \\
+Total & Claude Haiku 5.5 & 20 & 16 (80,0\,\%) & --- \\
+Total & Qwen3 30B-A3B & 17 & 9 (52,9\,\%) & --- \\
+\midrule
+\textbf{Total} & & \textbf{56} & \textbf{36} & \textbf{15} \\
+% Texto anterior (version 3), fila de total global sin cambios en valor:
+% \textbf{Total} & & \textbf{56} & \textbf{36} & \textbf{15} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% SUGERENCIA: Las filas de total por modelo no muestran hashes únicos, porque un mismo hash puede aparecer en varias categorías y no se verificó el conteo por modelo. Decidir si se omite la columna en esas filas o se calcula. El total global sigue siendo 15.
+% Texto anterior (version 3): la tabla no tenía filas de total por modelo. Su única fila de total era la de abajo.
+% SUGERENCIA (texto anterior): Si el comité pide una cifra única por modelo, añadir una fila de total por modelo con su n y sus aprobaciones. La tabla de hashes distingue por celda y el total global es 15, no la suma de las celdas.
+% Texto anterior (version 2): en la fila de GLM 4.5 Air de categoría 4 decía 5 (100\,\%) y 1 hash; en el total decía 37 aprobadas y 14 hashes; en la fila de Qwen3 30B-A3B de categoría 2 decía 66.7\,\%.
+% \begin{table}[htbp]
+% \centering
+% \caption{Aprobaciones y hashes normalizados por categoría y modelo; total global deduplicado.}
+% \label{tab:aprobacion-modelos-categoria}
+% \begin{tabular}{llrrr}
+% \toprule
+% \textbf{Categoría} & \textbf{Modelo} & \textbf{Válidas} & \textbf{Aprobadas} & \textbf{Hashes únicos} \\
+% \midrule
+% 1 & GLM 4.5 Air & 5 & 2 (40\,\%) & 2 \\
+% 1 & Claude Haiku 5.5 & 5 & 5 (100\,\%) & 5 \\
+% 1 & Qwen3 30B-A3B & 5 & 5 (100\,\%) & 3 \\
+% 2 & GLM 4.5 Air & 5 & 5 (100\,\%) & 1 \\
+% 2 & Claude Haiku 5.5 & 5 & 5 (100\,\%) & 1 \\
+% 2 & Qwen3 30B-A3B & 3 & 2 (66.7\,\%) & 1 \\
+% 3 & GLM 4.5 Air & 4 & 0 (0\,\%) & 0 \\
+% 3 & Claude Haiku 5.5 & 5 & 1 (20\,\%) & 1 \\
+% 3 & Qwen3 30B-A3B & 4 & 1 (25\,\%) & 1 \\
+% 4 & GLM 4.5 Air & 5 & 5 (100\,\%) & 1 \\
+% 4 & Claude Haiku 5.5 & 5 & 5 (100\,\%) & 1 \\
+% 4 & Qwen3 30B-A3B & 5 & 1 (20\,\%) & 1 \\
+% \midrule
+% \textbf{Total} & & \textbf{56} & \textbf{37} & \textbf{14} \\
+
+En las categorías 1 y 2, consideradas en conjunto como las tareas locales o algorítmicas de este experimento, se aprobaron 24 de 28 corridas válidas (85,7\,\%). En la categoría 3 se aprobaron 2 de 13 corridas válidas (15,4\,\%). En la categoría 4 se aprobaron 10 de 15 corridas válidas (66,7\,\%): Claude Haiku 5.5 aprobó cinco de cinco, GLM 4.5 Air cuatro de cinco y Qwen3 30B-A3B una de cinco.
+
+% Texto anterior (version 2):
+% En las categorías 1 y 2, consideradas en conjunto como las tareas locales o algorítmicas de este experimento, se aprobaron 24 de 28 corridas válidas (85.7\,\%). En la categoría 3 se aprobaron 2 de 13 corridas (15.4\, \%). En la categoría 4, GLM 4.5 Air y Claude Haiku 5.5 aprobaron sus cinco corridas cada uno, mientras que Qwen3 30B-A3B aprobó una de cinco (20\,\%).
+
+Estas tasas describen únicamente los fixtures y las corridas válidas de este experimento. En particular, el 100\,\% observado en algunas celdas significa que se aprobaron las cinco repeticiones, no que el modelo haya demostrado una tasa general de éxito para cualquier tarea del mismo tipo.
+
+% Texto original reemplazado:
+% La evaluación cuantitativa distingue entre la tasa de aprobación funcional y la diversidad de soluciones.
+% La siguiente tabla sintetiza el comportamiento de ejecuciones válidas, estado de evaluación y soluciones únicas por categoría y modelo.
+% SUGERENCIA: Presentar la tabla mencionada en el texto anterior y definir la fuente de sus cifras.
+
+\subsection{Aprobaciones repetidas y hashes únicos}
+\label{sec:hashes-unicos}
+
+Las 36 aprobaciones corresponden a 15 hashes normalizados distintos en el conjunto completo. El conteo del hash permite diferenciar las repeticiones que producen el mismo código normalizado de aquellas que producen una salida distinta. Por ello, las 36 aprobaciones no equivalen a 36 soluciones distintas.
+
+En la categoría 4, las diez aprobaciones usan dos hashes. Ocho corridas comparten \texttt{a7df78d586f9}: la solución común, con las cinco de Claude Haiku 5.5, dos de GLM 4.5 Air (r36 y r40) y una de Qwen3 30B-A3B. Esa solución quita el parámetro \texttt{sku} de una sobrecarga de \texttt{PricingService.quote} y actualiza sus llamadas en \texttt{CheckoutController} y en otra sobrecarga del mismo servicio. Las dos corridas restantes de GLM 4.5 Air (r38 y r39) tienen el hash \texttt{5eeb8d22bae3}. Su \texttt{PricingService.java} es igual a la solución común. La diferencia está en \texttt{CheckoutController}: construye un \texttt{PricingRequest} con \texttt{sku} y \texttt{quantity} y llama a la sobrecarga que recibe ese objeto. \texttt{PricingRequest.java} solo cambia el salto de línea final. La coincidencia de cada hash muestra que las corridas llegaron al mismo código normalizado dentro de cada grupo.
+
+% SUGERENCIA: La variante de GLM 4.5 Air solo se verificó por diff contra el fixture, no con pruebas propias. Si el texto debe afirmar equivalencia de comportamiento, añadir esa prueba.
+
+% Texto anterior (version 2):
+% Las 37 aprobaciones corresponden a 14 hashes normalizados distintos en el conjunto completo. El conteo del hash permite diferenciar las repeticiones que producen el mismo código normalizado de aquellas que producen una salida distinta. Por ello, las 37 aprobaciones no equivalen a 37 soluciones distintas.
+%
+% En la categoría 4, las 11 corridas aprobadas de los tres modelos comparten el hash \texttt{a7df78d586f9}. El cambio consiste en quitar el parámetro \texttt{sku} de una sobrecarga de \texttt{PricingService.quote} y actualizar sus llamadas en \texttt{CheckoutController} y en otra sobrecarga del mismo servicio. La coincidencia del hash muestra que los modelos llegaron al mismo código normalizado en esas corridas aprobadas.
+
+El hash se calcula sobre el código normalizado de los archivos Java principales. Un hash coincidente indica igualdad según ese procedimiento; no demuestra por sí solo equivalencia de comportamiento. La revisión de los cambios descritos en el reporte se realizó mediante lectura de los diffs; las equivalencias de comportamiento no se volvieron a comprobar ejecutando pruebas para cada variante.
+
+% SUGERENCIA: Mantener la expresión «resultados con hash normalizado coincidente» en lugar de «soluciones funcionalmente equivalentes» cuando la evidencia disponible sea solo la comparación de hashes.
+% Si se desea afirmar equivalencia funcional entre variantes, hace falta ejecutar pruebas para cada variante o justificarla explícitamente mediante revisión del código.
+
+\subsection{Tasas de compilación}
+\label{sec:tasas-compilacion}
+
+La Tabla~\ref{tab:compilacion-modelos} reporta cuántas corridas compilaron, según el campo \texttt{compile\_success} de cada registro. Se incluyen las corridas válidas del lote vigente: las categorías 1 a 3 del lote v3 y la categoría 4 con el Gate versión 4 y el prompt posterior al commit 947ad36. Una corrida con error de salida del Editor cuenta como no compilada.
+
+% Texto anterior (version 2):
+% La Tabla~\ref{tab:compilacion-modelos} reporta cuántas corridas compilaron, según el campo \texttt{compile\_success} de cada registro. Solo se incluyen las corridas con el prompt multiarchivo vigente (posterior al ajuste que pidió devolver también los archivos sin cambios) y con el Gate versión 4. Esto cubre las categorías 1 a 3 del lote v3 y las cinco corridas de Qwen3 30B-A3B de la categoría 4.
+
+% SUGERENCIA: Si se quiere mostrar la causa por categoría, añadir una columna con la categoría de cada falla. Hoy la causa se describe en el texto debajo.
+\begin{table}[htbp]
+\centering
+\caption{Corridas que compilaron por modelo en el lote vigente (categorías 1 a 4).}
+\label{tab:compilacion-modelos}
+\begin{tabular}{lrrrl}
+\toprule
+\textbf{Modelo} & \textbf{Corridas} & \textbf{Compilaron} & \textbf{No compilaron} & \textbf{Causa de la falla} \\
+\midrule
+Claude Haiku 5.5 & 20 & 20 & 0 & --- \\
+GLM 4.5 Air & 19 & 17 & 2 & Salida inválida del Editor (categoría 1) \\
+Qwen3 30B-A3B & 17 & 12 & 5 & Compilación: categoría 2 (una corrida) y categoría 4 (cuatro corridas) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Texto anterior (version 2): filas de Claude Haiku 5.5 con 15 corridas y 15 compiladas, y de GLM 4.5 Air con 14 corridas y 12 compiladas. La fila de Qwen3 30B-A3B no cambió.
+
+Las cuatro fallas de compilación de Qwen3 30B-A3B en la categoría 4 comparten el mismo error. El modelo cambió la firma de \texttt{PricingService.quote} y no actualizó la llamada en \texttt{CheckoutController.java}. La falla de la categoría 2 es un error de ámbito: la línea 26 de \texttt{Dijkstra.java} usa la variable \texttt{sourceNode}, que no está definida en ese punto del código.
+
+
+\subsection{Cambios en métricas de calidad}
+\label{sec:cambios-metricas}
+
+La Tabla~\ref{tab:metricas-aprobadas} resume los cambios en las métricas de calidad de las corridas aprobadas. Cada valor es la diferencia entre \texttt{metrics\_after} y \texttt{metrics\_before} del registro de la corrida. Las columnas son complejidad ciclomática, complejidad cognitiva, número de code smells, deuda técnica en minutos (SQALE) y cobertura de pruebas en puntos porcentuales. Entre paréntesis aparece el número de corridas aprobadas de cada celda. Solo se incluyen las corridas con el prompt vigente y el Gate versión 4.
+
+\begin{table}[htbp]
+\centering
+\caption{Cambios en métricas de calidad en las corridas aprobadas, con el prompt vigente y el Gate versión 4.}
+\label{tab:metricas-aprobadas}
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Categoría} & \textbf{Modelo} & \textbf{$\Delta$ ciclomática} & \textbf{$\Delta$ cognitiva} & \textbf{$\Delta$ smells} & \textbf{$\Delta$ SQALE (min)} & \textbf{$\Delta$ cobertura (pp)} \\
+\midrule
+1 & Claude Haiku 5.5 (5) & 0 a +2 & $-19$ a $-17$ & $-1$ & $-13$ & +8,4 a +9,6 \\
+1 & GLM 4.5 Air (2) & +3 a +4 & $-14$ & $-1$ & $-13$ & +1,0 a +1,3 \\
+1 & Qwen3 30B-A3B (5) & +1 & $-12$ a $-9$ & $-1$ & $-13$ & +0,3 a +3,5 \\
+2 & Claude Haiku 5.5 (5) & 0 & 0 & $-1$ & $-5$ & 0 \\
+2 & GLM 4.5 Air (5) & 0 & 0 & $-1$ & $-5$ & 0 \\
+2 & Qwen3 30B-A3B (2) & 0 & 0 & $-1$ & $-5$ & 0 \\
+3 & Claude Haiku 5.5 (1) & 0 & $-1$ & 0 & 0 & 0 \\
+3 & GLM 4.5 Air (0) & --- & --- & --- & --- & --- \\
+3 & Qwen3 30B-A3B (1) & 0 & $-1$ & 0 & 0 & +2,3 \\
+% SUGERENCIA: Si el comité pide cifras por hash, separar la fila de GLM 4.5 Air en dos filas (a7df78d586f9 y 5eeb8d22bae3). Con los datos actuales, las dos variantes de GLM difieren en smells y deuda.
+4 & Claude Haiku 5.5 (5) & 0 & 0 & 0 & 0 & $-2,6$ \\
+4 & GLM 4.5 Air (4) & 0 & 0 & $0$ a $-1$ & $0$ a $-5$ & $-2,4$ a $-2,6$ \\
+4 & Qwen3 30B-A3B (1) & 0 & 0 & 0 & 0 & $-2,6$ \\
+% Texto anterior (version 2): la tabla solo tenía la fila de Qwen3 30B-A3B de categoría 4 (una aprobación). No había filas de Claude Haiku 5.5 ni de GLM 4.5 Air en esa categoría.
+\bottomrule
+\end{tabular}
+\end{table}
+
+En la categoría 1, las aprobaciones de los tres modelos reducen la complejidad cognitiva y un code smell. La ciclomática sube entre 0 y 4 puntos según la corrida y el modelo. En la categoría 2, las aprobaciones son el mismo cambio de nombre de método, por lo que sus métricas son idénticas entre modelos. En la categoría 3, los cambios son pequeños y la aprobación de Qwen3 30B-A3B coincide con un aumento de cobertura de 2,3 puntos. En la categoría 4, las diez aprobaciones no cambian la complejidad. Dos aprobaciones de GLM 4.5 Air (r38 y r39) reducen un code smell y 5 minutos de deuda técnica; en el resto, los smells no cambian. La cobertura baja entre 2,4 y 2,6 puntos en todas. La Sección~\ref{sec:gate-cobertura} explica por qué el criterio las acepta.
+
+% Texto anterior (version 2):
+% En la categoría 1, las cinco aprobaciones de Claude Haiku 5.5 y las cinco de Qwen3 30B-A3B reducen la complejidad cognitiva, mientras que la ciclomática sube entre 0 y 4 puntos según la corrida. En la categoría 2, las aprobaciones son el mismo cambio de nombre de método, por lo que sus métricas son idénticas entre modelos. En la categoría 3, los cambios son pequeños y la aprobación de Qwen3 30B-A3B coincide con un aumento de cobertura de 2,3 puntos. En la categoría 4, la única aprobación con el prompt vigente no cambia complejidad ni smells y reduce la cobertura en 2,6 puntos, por la razón descrita en la Sección~\ref{sec:gate-cobertura}.
+
+Estas cifras son descriptivas. Con uno a cinco casos por celda no se estiman intervalos ni se hacen pruebas de diferencia entre modelos.
+
+% SUGERENCIA: Esta subsección estaba repetida en la versión 2. Se comenta para que la etiqueta sec:hashes-unicos quede definida una sola vez; el bloque vigente está en la sección Desempeño.
+% Texto anterior (version 2):
+% \subsection{Aprobaciones repetidas y hashes únicos}
+% \label{sec:hashes-unicos}
+%
+% Las 37 aprobaciones corresponden a 14 hashes normalizados distintos en el conjunto completo. El conteo del hash permite diferenciar las repeticiones que producen el mismo código normalizado de aquellas que producen una salida distinta. Por ello, las 37 aprobaciones no equivalen a 37 soluciones distintas.
+%
+% En la categoría 4, las 11 corridas aprobadas de los tres modelos comparten el hash \texttt{a7df78d586f9}. El cambio consiste en quitar el parámetro \texttt{sku} de una sobrecarga de \texttt{PricingService.quote} y actualizar sus llamadas en \texttt{CheckoutController} y en otra sobrecarga del mismo servicio. La coincidencia del hash muestra que los modelos llegaron al mismo código normalizado en esas corridas aprobadas.
+%
+% El hash se calcula sobre el código normalizado de los archivos Java principales. Un hash coincidente indica igualdad según ese procedimiento; no demuestra por sí solo equivalencia de comportamiento. La revisión de los cambios descritos en el reporte se realizó mediante lectura de los diffs; las equivalencias de comportamiento no se volvieron a comprobar ejecutando pruebas para cada variante.
+%
+% Sugerencia previa: Mantener la expresión «resultados con hash normalizado coincidente» en lugar de «soluciones funcionalmente equivalentes» cuando la evidencia disponible sea solo la comparación de hashes.
+% Sugerencia previa: si se desea afirmar equivalencia funcional entre variantes, hace falta ejecutar pruebas para cada variante o justificarla explícitamente mediante revisión del código.
+
+\section{Análisis de los patrones observados}
+\label{sec:patrones-comportamiento}
+
+\subsection{Cambios locales y algorítmicos}
+\label{sec:resultados-locales-algoritmicos}
+
+Al agrupar las categorías 1 y 2, la tasa de aprobación fue de 85,7\,\% (24 de 28 corridas válidas). El resultado combina un desempeño alto en las tareas de la categoría 2 con diferencias entre modelos en la categoría 1: GLM 4.5 Air aprobó dos de cinco corridas, mientras Claude Haiku 5.5 y Qwen3 30B-A3B aprobaron cinco de cinco.
+
+% Texto anterior (version 2): la tasa se escribía como 85.7\,\% (decimal con punto).
+
+La categoría 2 obtuvo cinco aprobaciones de cinco para GLM 4.5 Air y Claude Haiku 5.5, y dos de tres para Qwen3 30B-A3B. Las doce aprobaciones compartieron el hash \texttt{c93d75811075} y corresponden al mismo cambio de nombre en \texttt{Dijkstra.java}. Este patrón muestra consistencia para este cambio específico; no permite concluir que todos los cambios multiarchivo o algorítmicos tendrán el mismo resultado.
+
+% Texto original reemplazado:
+% Se evidencia del análisis reportado en la tabla anterior que hubo tareas contenidas dentro de un único archivo.
+% El texto estaba incompleto y no contenía resultados detallados para estas tareas.
+
+\subsection{Descomposición de la clase con muchas responsabilidades}
+\label{sec:resultados-godclass}
+
+En la categoría 3 se aprobaron dos de trece corridas válidas (15,4\,\%): una de cinco para Claude Haiku 5.5, una de cuatro para Qwen3 30B-A3B y ninguna de cuatro para GLM 4.5 Air. El resultado muestra que la tarea de reorganización de \texttt{ReportBuilder.java} fue más difícil de aprobar con los criterios utilizados que las tareas de las categorías 1 y 2.
+
+% Texto anterior (version 2): «En la categoría 3 se aprobaron dos de trece corridas válidas (15.4\, \%): una de cinco para Claude Haiku 5.5, una de cuatro para Qwen3 30B-A3B y ninguna de cuatro para GLM 4.5 Air. El resultado muestra que la tarea de reorganización de \texttt{ReportBuilder.java} fue más difícil de aprobar con los criterios utilizados que las tareas de las categorías 1 y 2.»
+
+El registro atribuye diez de los once rechazos de esta categoría a una disminución de cobertura entre 0,1 y 0,4 puntos. El análisis de los diffs identificó cuatro patrones de refactorización que compilaban y pasaban las pruebas registradas, pero que el Gate rechazó por la disminución de cobertura. Hubo además un rechazo en el que el código devuelto era idéntico al fixture. Fue GLM 4.5 Air en la corrida r1 del lote v3: la justificación declaraba «none» como cambio estructural, y el Gate lo rechazó porque no hubo mejora en las métricas SonarQube (variación de cobertura de 0,0 puntos).
+% Texto anterior (version 3): «Hubo además un rechazo sin cambios respecto del código original.»
+
+% SUGERENCIA: Los cuatro patrones citados no se revisaron de nuevo al preparar esta versión. Si se quiere describirlos con cifras, revisar cada diff contra el fixture.
+% Texto anterior (version 3), comentario sobre la corrida r1: El motivo registrado del rechazo de GLM 4.5 Air en la r1 es «No hubo mejora en las métricas SonarQube», con Δcobertura de 0,0. Revisar si el código cambió antes de describirlo como «sin cambios». Los cuatro patrones citados no se revisaron de nuevo al preparar esta versión.
+% Texto anterior (version 2): «...disminución de cobertura entre 0.1 y 0.4 puntos.»
+
+Esto revela que una regla de cobertura sin tolerancia puede rechazar cambios que superan compilación y pruebas aunque otras métricas o la estructura del código mejoren. El resultado motiva evaluar criterios estructurales adicionales, como la evidencia del análisis AST, junto con las pruebas y las métricas existentes. Sin embargo, estas corridas no compararon experimentalmente el Gate con y sin una regla AST; por tanto, no demuestran por sí solas que dicha regla elimine los falsos negativos.
+
+Para tareas de esta dificultad, los resultados respaldan recomendar revisión humana o dividir el cambio en pasos más pequeños. Esta recomendación es una implicación práctica de la baja tasa de aprobación observada, no una estrategia comparada en este experimento.
+
+% Texto original reemplazado:
+% En la versión anterior no había un análisis de resultados para God Class.
+% SUGERENCIA: Incorporar como evidencia los deltas de complejidad, code smells, deuda técnica y cobertura de cada corrida aprobada o rechazada.
+% La necesidad de revisión humana o pasos más pequeños debe presentarse como recomendación, salvo que se pruebe directamente en otro experimento.
+
+\subsection{Propagación de cambios entre archivos}
+\label{sec:resultados-multarchivo}
+
+En la categoría 4, el lote vigente tiene diez aprobaciones de quince corridas válidas (66,7\,\%). Claude Haiku 5.5 aprobó sus cinco corridas, GLM 4.5 Air cuatro de cinco y Qwen3 30B-A3B una de cinco. La corrida no aprobada de GLM 4.5 Air (r37) falló en las pruebas. Las cuatro de Qwen3 30B-A3B (r31, r33, r34 y r35) fallaron en la compilación por el mismo motivo: la llamada a \texttt{PricingService.quote} en la línea 28 de \texttt{CheckoutController.java} conserva los cinco argumentos de la firma anterior, mientras que el método ya acepta cuatro. La corrida aprobada de Qwen3 30B-A3B (r32) sí adaptó esa llamada.
+
+Las diez aprobaciones usan dos soluciones con hash distinto. La solución común (\texttt{a7df78d586f9}) aparece en ocho corridas: las cinco de Claude Haiku 5.5, dos de GLM 4.5 Air (r36 y r40) y una de Qwen3 30B-A3B. Las otras dos corridas de GLM 4.5 Air (r38 y r39) tienen el hash \texttt{5eeb8d22bae3}; la diferencia con la solución común está en \texttt{CheckoutController}, descrita en la Sección~\ref{sec:hashes-unicos}.
+
+% SUGERENCIA: El diagnóstico del error de compilación de Qwen3 30B-A3B procede de cat4-qwen-compile-r31-r35-report.md. Si la tesis lo cita, referirlo por nombre de archivo en la bibliografía de anexos.
+% Texto anterior (version 2): «En la categoría 4, el lote oficial de Gate v4 obtuvo once aprobaciones de quince corridas válidas (73.3\, \%). Las cinco corridas de GLM 4.5 Air y las cinco de Claude Haiku 5.5 fueron aprobadas; Qwen3 30B-A3B aprobó una de cinco (20\, \%). Las once aprobaciones compartieron el mismo hash normalizado, \texttt{a7df78d586f9}, que representa el cambio de firma y la actualización de sus llamadas.»
+
+% Corridas r26 a r30 de Qwen3 30B-A3B: movidas a la sección de versiones anteriores de validacion_instrumento.tex (sec:versiones-anteriores).
+% Texto anterior (version 2): «Las cuatro corridas no aprobadas de Qwen3 30B-A3B fueron rechazadas durante la compilación porque la actualización no se propagó a la llamada en \texttt{CheckoutController}. Por separado, cinco corridas exploratorias anteriores de Qwen3 30B-A3B (r26--r30), ejecutadas con el prompt multiarchivo anterior, terminaron con \texttt{editor\_output\_invalid}: la salida omitió \texttt{PricingRequest.java}, un archivo que el contrato esperaba recibir aunque no fuera modificado. El reporte atribuye el rechazo a esa omisión y a la validación estricta de archivos del parser; no corresponde describirlo simplemente como una incapacidad de resolver la tarea. Estas cinco corridas se reportan como evolución del prompt y no forman parte del lote oficial.»
+
+% Texto anterior (version 2): «La comparación entre las corridas oficiales y las exploratorias indica que el resultado depende tanto de la capacidad de seguir el contrato como de la forma en que el sistema valida la salida. No obstante, las cuatro fallas de compilación del lote oficial muestran que, aun con el prompt actualizado, la propagación entre archivos siguió siendo un reto para Qwen3 30B-A3B en este fixture.»
+
+% Texto original reemplazado:
+% El texto anterior atribuía la ventaja multiarchivo a un modelo masivo de 480B y comparaba resultados de PricingService.java que no corresponden a la muestra oficial descrita en el reporte.
+% También afirmaba que la cobertura disminuyó 0.8 puntos; en el lote oficial de categoría 4 el reporte registra una disminución de 2.6 puntos.
+% Se retiraron esas afirmaciones para evitar mezclar experimentos o cifras que no están respaldados por el reporte consolidado.
+
+\subsection{Regla de cobertura del Gate versión 4 y veto de la categoría 3}
+\label{sec:gate-cobertura}
+
+% Texto anterior (version 2): \subsection{Efecto de la regla de cobertura y versiones del Gate}
+
+En la categoría 4, el Gate versión 4 acepta una caída de cobertura solo si se cumplen todas estas condiciones: la corrida compila y sus pruebas pasan, los tests no cambian, RefactoringMiner confirma una operación de firma de API y no hay regresión en complejidad, smells, duplicación ni rating. Además, la caída no puede superar la pérdida que explica el código protegido que dejó de usarse, más 0,1 punto por redondeo. En el lote vigente, ese código es el método \texttt{getSku} de \texttt{PricingRequest}, que el cambio deja sin uso. La regla se diseñó a partir de las corridas de Gate versión 3 descritas en la Sección~\ref{sec:gate-v3-recalibracion}.
+
+En las categorías 1 a 3, el veto de cobertura se mantiene: cualquier caída de cobertura rechaza la corrida, aunque compile y pase las pruebas. Por ello, los rechazos de la categoría 3 deben presentarse junto con la causa del rechazo, no como fallas de compilación o de pruebas.
+
+% Texto anterior (version 2): «En corridas exploratorias previas de categoría 4 con Gate v3, GLM 4.5 Air y Claude Haiku 5.5 propusieron el mismo cambio de firma y sus cinco corridas por modelo fueron rechazadas por una disminución de cobertura de 2.6 puntos. La investigación de esas corridas encontró que el cambio dejaba sin uso un getter que las pruebas existentes cubrían; los archivos de prueba no podían modificarse según el contrato. En el lote oficial de Gate v4, el mismo patrón normalizado fue aprobado en las once corridas aceptadas, aunque la variación de cobertura registrada también fue de -2.6 puntos.»
+% Texto anterior (version 2): «Esta diferencia evidencia que el veredicto depende de la versión y las reglas del Gate. Las corridas exploratorias de Gate v3 no deben mezclarse con los resultados oficiales de Gate v4. De forma similar, los rechazos de la categoría 3 por disminuciones pequeñas de cobertura deben presentarse junto con la causa del rechazo, no como fallas de compilación o de pruebas.»
+
+Los resultados apoyan complementar las métricas de cobertura con comprobaciones del cambio estructural y del contrato multiarchivo. La arquitectura ya describe análisis estructural con AST; queda como trabajo futuro evaluar si incorporar esa evidencia al Gate permite distinguir cambios correctos de regresiones reales.
+
+% SUGERENCIA: Mantener separados en cualquier tabla los resultados de Gate v3 y Gate v4 e indicar qué versión aplica al lote oficial de cada categoría.
+% No presentar la revisión AST como una mejora validada en este experimento: no se reporta aquí una comparación controlada del Gate con y sin esa verificación.
+
+\section{Discusión de los hallazgos}
+\label{sec:discusion-resultados}
+
+\subsection{Compilación y coordinación multiarchivo}
+\label{sec:discusion-multarchivo}
+
+Los resultados confirman que una tasa elevada de compilación no representa por sí sola una capacidad uniforme de refactorización. En las categorías locales o algorítmicas se aprobaron 24 de 28 corridas válidas, mientras que la categoría 3 tuvo un comportamiento más exigente y la categoría 4 mostró una brecha marcada entre modelos. Esta diferencia es coherente con estudios que identifican la coordinación entre módulos como una de las dificultades centrales de los agentes de lenguaje. SmellBench documenta fallos en cambios arquitectónicos que requieren actualizar interfaces y puntos de llamada entre módulos \citep{dinu26smellbench}.
+
+El caso de \texttt{PricingService.quote} y \texttt{CheckoutController.java} ilustra esta limitación: el cambio sintáctico correcto no basta si el modelo no propaga la modificación a todos los archivos que consumen la firma. Cordeiro et al. reportan que una parte sustancial de las refactorizaciones de repositorios reales involucra varios archivos y que las modificaciones incompletas y las variables mal administradas explican una proporción relevante de las fallas de los modelos \citep{cordeiro26empirical}. Los cuatro fallos oficiales de Qwen3 30B-A3B deben interpretarse como evidencia de ese cuello de botella, no como una medida de su rendimiento general.
+
+RefAgent también aporta una explicación para la importancia de la información estructural del entorno. Su ablación demuestra que retirar el grafo de dependencias \texttt{jdeps} reduce las tasas de compilación y validación, aunque sus tasas altas se obtienen en flujos controlados \citep{oueslati25refagent}. Por ello, las altas aprobaciones de los lotes locales no deben extrapolarse a tareas independientes de repositorios reales. En el presente estudio, el contrato del Editor y el grafo de dependencias forman parte del mismo sistema de validación y podrían mejorar o limitar el resultado según su implementación.
+
+\subsection{Calidad, deuda técnica y rigidez de los criterios}
+\label{sec:discusion-calidad-gates}
+
+La separación observada entre complejidad ciclomática y cognitiva se alinea con la idea de que las métricas de diseño no describen una única dimensión de calidad. La extracción de métodos redujo la carga cognitiva en las aprobaciones de la categoría 1, pero mantuvo o aumentó la ciclomática. REFINE concluye que las refactorizaciones basadas en extracción pueden eliminar smells específicos sin producir mejoras uniformes en todas las métricas \citep{waseem26refine}. Cordeiro et al. también distinguen entre complejidad ciclomática, mantenibilidad y aspectos funcionales del código, por lo que ninguna métrica aislada debe considerarse una medida completa del diseño \citep{cordeiro26empirical}.
+
+Los rechazos de la categoría 3 muestran una segunda limitación: la regla de cobertura impuso una barrera absoluta ante variaciones entre 0,1 y 0,4 puntos porcentuales.
+% Texto anterior (version 2): «...ante variaciones entre 0.1 y 0.4 puntos porcentuales.» DifTGen describe que las suites de pruebas pueden ser oráculos rígidos y sobreajustarse a detalles de la salida \citep{xin17identifying}. Cordeiro et al. advierten además que los criterios excesivamente estrictos generan falsos negativos al rechazar modificaciones que conservan la funcionalidad aunque cambien el formato o la estructura \citep{cordeiro26empirical}. La evaluación de los datos de este experimento apoya esa precaución, pues varios cambios compilaban y pasaban las pruebas antes de ser rechazados por cobertura.
+
+Sin embargo, no es posible afirmar que todo rechazo por cobertura corresponda a un falso negativo. Los umbrales deben interpretarse como criterios del instrumento y no como evidencia directa de comportamiento equivalente. REFINE y SmellBench apoyan considerar métricas estáticas y cobertura como indicadores aproximados, no como sustitutos de la validación semántica \citep{waseem26refine,dinu26smellbench}. Para evitar rechazos marginales sin convertirlos en aprobación automática, una versión futura del Gate podría exigir análisis estructural, invariantes del comportamiento y tolerancias justificadas por el tipo de cambio.
+
+\subsection{Tiempo, razonamiento y costo}
+\label{sec:discusion-tiempo-costo}
+
+Para responder el tercer objetivo se estimó el costo de las corridas a partir de los tokens de entrada y salida registrados y de las tarifas públicas consultadas en OpenRouter el 26 de noviembre de 2026. La Tabla~\ref{tab:precios-arquitectura-modelos} resume la tarifa considerada y los datos de arquitectura publicados. Se seleccionó para cada modelo la tarifa más baja mostrada para un proveedor: SiliconFlow para GLM 4.5 Air, los proveedores listados a US\$0,10/US\$0,50 para Claude Haiku 5.5 y el nivel Flex de DeepInfra para Qwen3 30B-A3B. Claude Haiku 5.5 tiene una tarifa mayor para entradas superiores a 100\,000 tokens; las entradas de estas corridas son inferiores a ese umbral. Las tarifas de OpenRouter varían entre proveedores y niveles de servicio, por lo que estos valores no identifican necesariamente el proveedor que atendió cada corrida \citep{openrouterglm45air,openrouterhaiku55,openrouterqwen3a3b}.
+
+Las cifras de parámetros y tipo de arquitectura proceden de las fichas técnicas públicas de cada modelo; Anthropic no publica el número de parámetros ni la arquitectura de Claude Haiku 5.5 \citep{glm45airtechnical,anthropichaiku55,qwen3a3btechnical}.
+
+MoE significa mezcla de expertos: los parámetros activos representan solo una parte de los parámetros totales. Para cada corrida, el costo se estimó como $\widehat{C}=(T_{\mathrm{in}}P_{\mathrm{in}}+T_{\mathrm{out}}P_{\mathrm{out}})/10^6$, donde $T$ representa tokens y $P$ la tarifa por millón. El campo \texttt{tokens\_out} corresponde a \texttt{completion\_tokens}; los tokens de razonamiento se reportan como parte de ese total y no se sumaron nuevamente.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Arquitectura publicada y tarifas de referencia consultadas en OpenRouter el 26 de noviembre de 2026.}
+\label{tab:precios-arquitectura-modelos}
+\begin{tabular}{lll}
+\toprule
+\textbf{Modelo} & \textbf{Arquitectura y parámetros} & \shortstack{\textbf{Tarifa US\$/M tokens}\\\textbf{entrada/salida}} \\
+\midrule
+GLM 4.5 Air & \shortstack[l]{MoE; 106\,B totales\\12\,B activos} & 0,14 / 0,86 \\
+Claude Haiku 5.5 & \shortstack[l]{Modelo propietario; arquitectura\\y parámetros no publicados} & 0,10 / 0,50 \\
+Qwen3 30B-A3B & \shortstack[l]{MoE; 30,5\,B totales, 3,3\,B activos\\8 de 128 expertos activados} & 0,096 / 0,40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:costo-estimado-modelos} presenta la estimación derivada. Se ponderaron por el número de corridas válidas los promedios de tokens de cada categoría reportados en los registros. El costo estimado por aprobación corresponde al costo de todas las corridas válidas del modelo dividido por sus aprobaciones; por tanto, incluye el consumo de corridas rechazadas o con error.
+
+% SUGERENCIA: Decidir si la corrida truncada \texttt{inheritance-shapes-glm45air-v3-r3} (8\,192 tokens de salida, error del Editor) se mantiene en el promedio de GLM 4.5 Air. Sin ella, el promedio de salida baja de 3\,793 a 3\,549 tokens por corrida.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Costo estimado con tarifas consultadas en noviembre de 2026 y tokens promedio por corrida en el lote vigente.}
+\label{tab:costo-estimado-modelos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Modelo} & \textbf{Válidas} & \textbf{Aprobadas} & \shortstack[r]{\textbf{Tokens}\\\textbf{entrada/corrida}} & \shortstack[r]{\textbf{Tokens}\\\textbf{salida/corrida}} & \textbf{US\$/corrida} & \textbf{US\$/aprobación} \\
+\midrule
+GLM 4.5 Air & 19 & 11 (57,9\,\%) & 2\,603 & 3\,793 & 0,00363 & 0,00626 \\
+Claude Haiku 5.5 & 20 & 16 (80,0\,\%) & 4\,259 & 3\,387 & 0,00212 & 0,00265 \\
+Qwen3 30B-A3B & 17 & 9 (52,9\,\%) & 2\,627 & 920 & 0,00062 & 0,00117 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+% Texto anterior (version 3):
+% \begin{table}[htbp]
+% \centering
+% \caption{Costo estimado con tarifas consultadas en noviembre de 2026 y resultados del conjunto evaluado.}
+% \label{tab:costo-estimado-modelos}
+% \begin{tabular}{lrrrr}
+% \toprule
+% \textbf{Modelo} & \textbf{Válidas} & \textbf{Aprobadas} & \textbf{US\$/corrida} & \textbf{US\$/aprobación} \\
+% \midrule
+% GLM 4.5 Air & 19 & 11 (57,9\,\%) & 0,00368 & 0,00636 \\
+% Claude Haiku 5.5 & 20 & 16 (80,0\,\%) & 0,00207 & 0,00259 \\
+% Qwen3 30B-A3B & 17 & 9 (52,9\,\%) & 0,00062 & 0,00117 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+Con esta aproximación, Qwen3 30B-A3B presenta el menor costo estimado por corrida y por aprobación, junto con la menor tasa de aprobación global. Claude Haiku 5.5 tiene la mayor tasa de aprobación, a un costo estimado por aprobación aproximadamente 2,3 veces el de Qwen3.
+GLM 4.5 Air, pese a activar 12\,B parámetros frente a los 3,3\,B de Qwen3, registra el mayor costo estimado por aprobación. Así, el número de parámetros activos por sí solo no predice el costo observado: también intervienen las tarifas del proveedor y, en estas corridas, la cantidad de tokens de salida. Los resultados no definen un umbral general en el que una escala de modelo justifique su costo; solo describen el equilibrio observado en estas tareas y bajo estas tarifas.
+% Texto anterior (version 3): «...aproximadamente 2,2 veces el de Qwen3.» La cifra cambió porque la tabla de costo se recalculó con el lote vigente (0,00265 frente a 0,00117 US\$ por aprobación).
+
+Esta estimación no equivale al gasto histórico facturado. Las tarifas consultadas son posteriores a las corridas y el registro no conserva el proveedor, la tarifa efectiva, posibles descuentos ni el costo facturado. Además, los promedios de tokens por categoría están redondeados, de modo que los costos calculados también son aproximados. La arquitectura MoE informa parámetros totales y activos, pero no permite deducir directamente el precio del servicio hospedado; en Claude Haiku 5.5 tampoco se publica el tamaño ni la arquitectura interna. Por tanto, la comparación de costo-beneficio es indicativa y no una medición contable de cada ejecución.
+
+La literatura indica que el costo computacional de los agentes no debe atribuirse exclusivamente al tamaño del modelo. Cordeiro et al. describen procesos multiarchivo con latencias del orden de minutos por compromiso de código y relacionan el costo de muestreo con estrategias de prompting estructurado \citep{cordeiro26empirical}. Han et al. encuentran además que, en flujos de reparación con validación, gran parte del tiempo puede concentrarse en la ejecución del entorno de pruebas y no en la inferencia del modelo \citep{han26repairing}. Para una medición concluyente, las siguientes corridas deben registrar proveedor, tarifa vigente, consumo por tipo de token y costo facturado, además de calcular costo por aprobación.
+
+% Texto anterior reemplazado: el conjunto de datos no permitía comparar costo-beneficio porque no se disponía de tarifas; el análisis queda ahora como estimación con tarifas públicas actuales, no como costo histórico medido.
+
+\subsection{Errores de salida y límites del análisis}
+\label{sec:errores-y-limites-resultados}
+
+En el lote vigente se registraron dos errores de salida del Editor, ambos en la categoría 1 para GLM 4.5 Air. No se generó código evaluable y, por ello, no se calcularon métricas de cambio para esas corridas. En la categoría 4, las cuatro fallas de compilación de Qwen3 30B-A3B tienen el mismo error en la línea 28 de \texttt{CheckoutController.java} (Tabla~\ref{tab:compilacion-modelos}). La corrida de GLM 4.5 Air r37 compiló, pero falló en las pruebas. En la categoría 1, GLM 4.5 Air r5 del lote v3 declaró en su justificación una extracción de \texttt{Shape.classify()}, pero devolvió los tres archivos idénticos al fixture. El Gate lo rechazó porque no hubo mejora en las métricas SonarQube. Los errores de salida de corridas con un prompt anterior se describen en la Sección~\ref{sec:versiones-anteriores}.
+
+% Texto anterior (version 2) de la segunda parte: «En el lote exploratorio de categoría 4, las cinco corridas iniciales de Qwen3 30B-A3B terminaron como \texttt{editor\_output\_invalid} porque omitieron un archivo esperado. Los registros muestran que la salida era JSON válido, pero no contenía todas las rutas exigidas. El prompt anterior no explicitaba con suficiente claridad que debían devolverse también los archivos sin cambios. Después del cambio en el prompt, el lote oficial registró una aprobación y cuatro fallas de compilación. Por ello, la evidencia permite separar el error de formato/contrato del lote inicial de los errores de propagación de llamadas del lote oficial; no permite afirmar que todos los errores de Qwen se debieran al parser.»
+% Esa parte se movió a la sección de versiones anteriores de validacion_instrumento.tex.
+
+% Texto original reemplazado:
+% SUGERENCIA: Presentar cualquier afirmación causal sobre el parser junto con el lote, el prompt y el mensaje de error específicos.
+% No generalizar el resultado del lote exploratorio a todos los errores o a la capacidad general del modelo.
+
+\section{Conclusiones del capítulo}
+\label{sec:conclusiones-resultados}
+
+En el conjunto analizado, las categorías 1 y 2 tuvieron más aprobaciones relativas (24 de 28, 85,7\,\%) que la descomposición de la categoría 3 (2 de 13, 15,4\,\%). En la categoría 4, Claude Haiku 5.5 aprobó sus cinco corridas, GLM 4.5 Air cuatro de cinco y Qwen3 30B-A3B una de cinco. Las cifras por celda están en la Tabla~\ref{tab:aprobacion-modelos-categoria}.
+
+% Texto anterior (version 2): «En el conjunto analizado, los modelos aprobaron con mayor frecuencia las tareas locales y algorítmicas de las categorías 1 y 2 (24 de 28, 85.7\, \%) que la tarea de descomposición de la categoría 3 (2 de 13, 15.4\, \%). En la tarea multiarchivo de la categoría 4, GLM 4.5 Air y Claude Haiku 5.5 aprobaron cinco de cinco corridas cada uno; Qwen3 30B-A3B aprobó una de cinco.»
+
+El recuento por hash también cambia la interpretación de la repetición: las 36 aprobaciones del conjunto corresponden a 15 hashes normalizados únicos, y las diez aprobaciones de categoría 4 se reparten en dos hashes. Así, la repetición de una misma salida no debe confundirse con diversidad de soluciones. A la vez, un hash no es una prueba de equivalencia funcional.
+
+% Texto anterior (version 2): «El recuento por hash también cambia la interpretación de la repetición: las 37 aprobaciones del conjunto corresponden a 14 hashes normalizados únicos, y las once aprobaciones oficiales de categoría 4 comparten uno. Así, la repetición de una misma salida no debe confundirse con diversidad de soluciones. A la vez, un hash no es una prueba de equivalencia funcional.»
+
+En conjunto, estos resultados muestran que la fiabilidad observada no depende únicamente del modelo que escribe el código. También depende de las condiciones de la tarea, de la propagación de los cambios entre archivos, del contrato que define la salida y de los criterios del Gate. La regla de cobertura puede rechazar transformaciones que compilan y pasan las pruebas, mientras que una salida incompleta puede impedir que una solución llegue a la etapa de compilación. La incorporación de evidencia estructural basada en AST y la evaluación de pasos de refactorización más pequeños quedan como líneas que requieren validación adicional.
+
+% SUGERENCIA: En la versión final, añadir una tabla o una oración que indique explícitamente las limitaciones de interpretación: muestra pequeña, fixtures específicos, selección de las corridas v3 y no reejecución independiente de Maven/pruebas durante la elaboración del reporte.
+% Si se agregan intervalos de confianza, reportar el n de cada celda; con n de 3 a 5, mantener las comparaciones como descriptivas.
+
+% CAMBIOS NUEVOS: TEXTO ORIGINAL COMPLETO DEL CAPÍTULO (referencia; se conserva comentado)
+% \chapter{Resultados}
+% \label{chap:resultados}
+%
+% \section{Configutación de la muestra y criterios de validez}
+% \label{sec:analisis-comparativo-modelos}
+%
+% En este capitulo se abordaran los resultados obtenidos en las pruebas realizadas a tres modelos que para el experimento cumplierón requisitos indispensables.
+% Entre estos estan cumplir con arquitectura MOE (Mixture of Experience) y una linea base comercial. Ademas fué necesarió contar con modelos eficientes orientados a ciclos agénticos iterativos.
+% Los modelos seleccionado a continuación representan una escalera de computo efectivo por token, ademas de ser modelos disponibles en OpenRouter.
+%
+% \item \textbf{Qwen3-30B-A3B}: Representa el umbral minimo viable en arquitectura MoE, capaz de ejecutarse en hardware local de ser necesarió y manteniendo un conocimiento amplio de 30.5B parametros totales.
+% \item \textbf{GLM-4.5-Air}: Representa un escalón interemedio de codigo abierto, 106B de parametros totales con 12B activo, diseñado para tareas agéntcas, razonamiento y generación de codigo.
+% \item \textbf{Claude Haiku 5.5}: Actua como referencia dentro de la familia ligera de Anthropic. Util al momento de oferecer generación de codigo a calidad de modelos de forntera con bajo costo operativo.
+%
+% Los tres modelos provienen de distintos laboratorios con pipelines de prentrenamiento y alineacion independeintes. %Redferenciasssss
+% ,lo que evita sesgos asociados a una única familia y permite validar si la convergencia hacia soluciones es un fenomeno transversal.
+% Ademas las multiples ejecuciones por categoria jutno a ciclos de validación estática, compilación y pruebas, periten sostener un protocolo riguroso.
+%
+% Esta comparación aplica la arquitectura descrita en el
+% Capítulo~\ref{chap:arquitectura-entorno} y las métricas validadas en el
+% Capítulo~\ref{chap:validacion-instrumento}.
+%
+% Para evaluar la capacidad de los modelos de lenguaje en tareas de refactorización automatizada de distinta complejidad estructural, se ejecutó una batería experimental distribuida en cuatro categorías:
+%
+% El diseño experimental contempló un esquema de [5] repeticiones independientes por cada combinación de categoría y modelo (Haiku 5.5, GLM 4.5 Air y Qwen3 A3B), configuradas con temperatura determinista (temperature = 0).
+% Con el objetivo de garantizar la validez interna de las mediciones y evitar sesgos derivados de artefactos del entorno de ejecución, se aplicaron tres filtros estrictos de curación sobre el registro histórico de corridas:
+%
+% \section{Desempeño global por categoría y modelo}
+% La evaluación cuantitativa distingue entre: la tasa de aprobación funcional y la diversidad de soluciones.
+% La siguiente tabla sintetiza el comportamiento de ejecuciones válidas, estado de evaluación y soluciones únicas por categoría y modelo.
+%
+% \section{Patrones generales de comportamiento}
+% Se evidencia del análisis reportado en la tabla anterior \ref{sec:Desempeño global por catrgoría y modelo}:
+% \item En tareas contenidas dentro de un único archivo
+%
+% \begin{enumerate}
+%     \item \textbf{Equivalencia cuantitativa en refactorización compleja (Nivel Difícil):} En el escenario de mayor exigencia de lógica monolítica (\texttt{PricingService.java}), el modelo compacto de 30B obtuvo exactamente los mismos resultados que el gigante MoE de 480B: ambos eliminaron el $100\%$ de los \textit{Code Smells}, redujeron los 23 minutos de deuda técnica a cero y asumieron la misma penalización de $+4.0$ en complejidad ciclomática por dispersión de métodos auxiliares.
+%     \item \textbf{Resistencia al \textit{Over-engineering} en tareas simples:} En escenarios de baja complejidad (Nivel Fácil), el modelo de gran escala incurrió en modificaciones excesivas que degradaron la complejidad ciclomática ($+1.0$), mientras que el modelo compacto operó de manera defensiva, evitando introducir degradaciones estructurales.
+%     \item \textbf{Diferenciación en alcance multiarchivo vs. calidad funcional:} La ventaja del modelo masivo (480B) radica en su capacidad para asumir cambios concurrentes en múltiples archivos del repositorio. Sin embargo, esta mayor iniciativa conllevó una reducción en la cobertura de pruebas ($-0.8\%$), demostrando que la escala del modelo no garantiza una refactorización más limpia ni exenta de errores colaterales.
+% \end{enumerate}
+
+\endinput
+

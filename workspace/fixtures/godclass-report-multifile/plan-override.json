@@ -1,0 +1,33 @@
+{
+  "target_files": [
+    "src/main/java/com/example/report/ReportBuilder.java",
+    "src/main/java/com/example/report/ReportLine.java"
+  ],
+  "file_plans": {
+    "src/main/java/com/example/report/ReportBuilder.java": {
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Encapsulate Variable",
+          "target_location": "ReportBuilder.java -> campos publicos indent, separator, upperCaseTitle",
+          "justification": "Proteger el estado de estilo detras de accesores para reducir el acoplamiento por acceso directo sin cambiar el comportamiento de formatTitle y formatLine.",
+          "preservation_rules": [
+            "Conservar las firmas publicas formatTitle(String) y formatLine(ReportLine).",
+            "No cambiar el formato textual producido para los mismos valores de estilo.",
+            "No alterar la logica de totales (addLine, total, average)."
+          ]
+        },
+        {
+          "step": 2,
+          "technique": "Extract Function",
+          "target_location": "ReportBuilder.java -> formatTitle y formatLine, construccion de la sangria repetida",
+          "justification": "Extraer la generacion de la sangria repetida a una funcion auxiliar privada para reducir la duplicacion entre los dos metodos de estilo.",
+          "preservation_rules": [
+            "Conservar las firmas publicas de formato.",
+            "No modificar el separador ni el caso del titulo observables."
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,629 @@
+\chapter{Arquitectura del Sistema y Entorno de Evaluación}
+\label{chap:arquitectura-entorno}
+
+\section{Diseño de la arquitectura}
+\label{sec:diseño-arquitectura-multiagente}
+
+Este capítulo describe el diseño modular utilizado para evaluar modelos de lenguaje en tareas de refactorización de código Java. El sistema conecta el análisis del proyecto, la generación de cambios por el modelo y la comprobación posterior del resultado.
+
+El diseño consta de tres componentes principales:
+\begin{itemize}
+    \item el \textbf{Analizador}, que obtiene métricas y propone acciones de refactorización;
+    \item el \textbf{Editor}, que solicita al modelo las modificaciones del código;
+    \item el \textbf{Verificador}, que comprueba si las modificaciones pueden integrarse sin causar errores.
+\end{itemize}
+
+Esta separación responde al problema planteado en la introducción: el modelo no debe actuar como única fuente de la decisión y de su evaluación. El análisis y la verificación utilizan criterios determinados antes de solicitar una respuesta al modelo. De esta forma, todos los modelos se someten a las mismas condiciones de compilación, pruebas y medición de calidad.
+
+La formulación del problema y las brechas identificadas en la literatura se presentan en las Secciones~\ref{sec:planteamiento_problema} y~\ref{sec:analisis-brechas-literatura}. Los procedimientos utilizados para comprobar el instrumento se describen en el capítulo~\ref{chap:validacion-instrumento}.
+
+% Texto original reemplazado:
+% El capítulo presentó por separado el diseño, el banco de pruebas Java y los mecanismos de instrumentación.
+% Se unificaron estas ideas para explicar primero la arquitectura y luego sus componentes.
+% Las referencias al problema y al estado del arte se mantienen sin agregar información nueva.
+
+\section{Entorno de evaluación y herramientas utilizadas}
+\label{sec:entorno-evaluacion-herramientas}
+
+Java Agent es un sistema de refactorización automática de código Java que utiliza modelos de lenguaje para aplicar cambios previamente definidos. Su funcionamiento puede describirse como un ciclo cerrado:
+\[
+\text{Analizador} \rightarrow \text{Editor} \rightarrow \text{Verificador}.
+\]
+
+El sistema recibe un proyecto Java, identifica archivos que podrían requerir cambios y genera un plan. El Editor modifica el código dentro de los límites establecidos por ese plan. Finalmente, el Verificador compara el estado original con el estado resultante y devuelve un resultado aprobado, rechazado o sujeto a revisión.
+
+\subsection{Descomposición de roles y responsabilidades}
+\label{sec:descomposicion-roles-responsabilidades}
+
+Solo el componente Editor utiliza un modelo de lenguaje. El Analizador y el Verificador utilizan herramientas deterministas para generar el plan y comprobar los cambios. Esta separación evita que la respuesta de un modelo determine por sí sola si la modificación es válida.
+
+La pregunta de investigación compara modelos de distinta escala. Si el planificador y el evaluador también utilizaran modelos de lenguaje, los resultados podrían verse afectados por las mismas limitaciones que se buscan medir. Por ello, el planificador y el evaluador emplean datos, reglas y herramientas de medición independientes.
+
+El proyecto mantiene una estructura modular:
+\begin{itemize}
+    \item \texttt{java\_agent/agent/}: coordinación de los agentes y ejecución del proceso.
+    \item \texttt{java\_agent/core/}: análisis, edición y verificación.
+    \item \texttt{java\_agent/tools/}: funciones públicas disponibles para el sistema.
+    \item \texttt{java\_agent/tests/}: pruebas unitarias de los componentes.
+    \item \texttt{java\_agent/workspace/}: datos de ejecución y experimentos.
+\end{itemize}
+
+% Texto original reemplazado:
+% Java Agent utilizaba agentes de IA, específicamente LLM como GPT-4.
+% Se eliminó la referencia a GPT-4 porque no corresponde a los modelos documentados en los resultados del proyecto.
+% Se mantuvo la separación entre Analizador, Editor y Verificador y la definición de los componentes del repositorio.
+
+\subsection{Tecnologías y herramientas empleadas}
+\label{sec:stack-tecnologico-herramientas}
+
+El entorno combina Python, Java, Maven, LangChain, SonarQube, tree-sitter, JDeps, pytest y OpenRouter. Esta combinación cubre cuatro tareas: coordinación del proceso, análisis del código, ejecución de pruebas y acceso a los modelos de lenguaje.
+
+\begin{table}[htb]
+\centering
+\caption{Tecnologías registradas en el entorno de desarrollo.}
+\label{tab:tecnologias-entorno}
+\begin{tabular}{ll}
+\toprule
+\textbf{Componente} & \textbf{Tecnología o función} \\
+\midrule
+Lenguajes & Python 3.11 y Java 17 \\
+Orquestación & LangChain 0.1.0 \\
+Análisis de calidad & SonarQube 10.0.0 \\
+Análisis estructural & tree-sitter-java \\
+Dependencias & JDeps del JDK \\
+Pruebas & pytest \\
+Acceso a modelos & OpenRouter API \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El Java Agent puede compilar y ejecutar las pruebas mediante Maven o Gradle. Esta tabla representa las versiones registradas en la documentación del proyecto.
+% Texto original reemplazado:
+% La tabla anterior incluía encabezados de ejemplo, como «Left align» y «Content 1», además de filas incompletas.
+% Se sustituyó por una tabla coherente con las tecnologías efectivamente documentadas.
+% Se conservan Python 3.11, Java 17, LangChain 0.1.0, SonarQube 10.0.0, tree-sitter-java, JDeps, pytest y OpenRouter.
+
+% SUGERENCIA: Verificar si la versión efectiva de SonarQube utilizada durante todas las ejecuciones coincide con la registrada en esta tabla.
+% Si se empleó una versión distinta, conviene identificar cuál fue la utilizada y actualizar el valor en el mismo lugar.
+
+\subsection{Componente de coordinación: \texttt{agent/}}
+\label{sec:comonente_1_agentes}
+
+El componente \texttt{agent/} concentra la coordinación de alto nivel y enlaza el diagnóstico, la edición y la verificación.
+
+\subsubsection{AgentOrchestrator}
+\label{sec:agent-orchestrator}
+
+\texttt{AgentOrchestrator}, definido en \texttt{orchestrator.py}, administra las herramientas disponibles y ejecuta el proceso solicitado. Permite trabajar sobre un único archivo o coordinar una operación sobre varios archivos.
+
+Sus funciones principales son:
+\begin{itemize}
+    \item controlar las solicitudes enviadas a OpenRouter;
+    \item ejecutar funciones de análisis y edición;
+    \item mantener el contexto necesario durante la ejecución;
+    \item conectar las respuestas del modelo con las operaciones permitidas.
+\end{itemize}
+
+\begin{code}[language=Python,
+caption={Métodos principales de \texttt{AgentOrchestrator}},
+label={lst:agent-orchestrator}]
+class AgentOrchestrator:
+    def __init__(self, client=None, model=DEFAULT_MODEL, max_retries=...):
+        ...
+
+    def ask(self, user_message: str, max_tokens=2048) -> str:
+        ...
+
+    def edit_code(self, plan: dict, source: str, target_file: str) -> str:
+        ...
+
+    def edit_files(self, plans: dict, sources: dict, ...) -> dict[str, str]:
+        ...
+
+    def run_tool(self, name: str, **arguments: Any) -> Any:
+        ...
+\end{code}
+
+\noindent\textit{Nota.} El fragmento simplifica la implementación; conserva únicamente los métodos principales relacionados con el proceso de refactorización.
+
+\subsubsection{MultiagentPipeline}
+\label{sec:multiagent-pipeline}
+
+\texttt{MultiAgentPipeline}, implementado en \texttt{pipeline.py}, ejecuta el ciclo completo. Su flujo consiste en:
+\begin{enumerate}
+    \item generar un plan con las métricas originales;
+    \item enviar el plan y el código al Editor;
+    \item aplicar las modificaciones al proyecto;
+    \item ejecutar compilación, pruebas y comprobaciones de calidad;
+    \item restaurar una copia de respaldo si la verificación rechaza el cambio.
+\end{enumerate}
+
+\begin{code}[language=Python,
+caption={Métodos principales de \texttt{pipeline.py}},
+label={lst:pipeline}]
+class MultiAgentPipeline:
+    def run(
+        project_root: str,
+        target_file: str,
+        baseline_project_key: str,
+        result_project_key: str,
+        model: str,
+        **config
+    ) -> dict[str, Any]:
+        ...
+
+    def run_many(
+        project_root: str,
+        target_files: list[str],
+        plan_override: str | None,
+        ...
+    ) -> dict[str, Any]:
+        ...
+\end{code}
+
+El pipeline realiza respaldos automáticos, verifica modificaciones en las pruebas mediante huellas SHA-256 y mantiene registros de cada ejecución. También permite ejecutar cambios sobre varios archivos cuando el contrato lo establece.
+
+% Texto original reemplazado:
+% La descripción original repetía el flujo del pipeline y utilizaba expresiones técnicas como «loop» y «monofile».
+% El texto se simplificó para conservar el comportamiento documentado: generar plan, editar, verificar y restaurar si corresponde.
+
+\subsubsection{RunTrace}
+\label{sec:run-trace}
+
+\texttt{RunTrace}, definido en \texttt{run\_trace.py}, registra los datos de cada ejecución para facilitar su reproducción y revisión. Entre los datos conservados se incluyen la identificación de la ejecución, el modelo utilizado, la temperatura, el consumo de tokens, la latencia del Editor, las métricas antes y después del cambio y el estado final.
+
+\begin{code}[language=json]
+{
+    "schema_version": 2,
+    "run_id": "identificador-generado",
+    "started_at": "fecha-hora",
+    "finished_at": "fecha-hora",
+    "command": "pipeline",
+    "model": "openai/gpt-4o-mini",
+    "temperature": 0,
+    "max_tokens": 8192,
+    "usage_available": true,
+    "tokens_in": 1234,
+    "tokens_out": 567,
+    "editor_latency_s": 2.34,
+    "plan_sha256": "huella-del-plan",
+    "target_files": ["archivo.java"],
+    "metrics_before": {},
+    "metrics_after": {},
+    "status": "approved",
+    "evaluation_category": "approved",
+    "rollback_performed": false,
+    "refactoring_miner_status": "completed",
+    "refactoring_operations": [],
+    "churn_added_lines": 15,
+    "churn_deleted_lines": 8,
+    "jdk_version": "17.0.1",
+    "agent_commit": "identificador",
+    "fixture_commit": "identificador"
+}
+\end{code}
+
+% SUGERENCIA: Si se presentan resultados comparativos, pueden resumirse los campos utilizados para medir costo y tiempo.
+% Conviene indicar si la latencia fue utilizada como medida principal o si se excluyó debido a la variabilidad del proveedor.
+
+\subsection{Análisis: \texttt{core/analysis}}
+\label{sec:analisis-core}
+
+Esta capa transforma las mediciones del proyecto en un plan de refactorización. Sus componentes consultan SonarQube, analizan la estructura del código Java y construyen información sobre las dependencias entre archivos.
+
+\subsubsection{Construcción del plan: \texttt{planner.py}}
+\label{sec:planner}
+
+\texttt{planner.py} combina métricas de SonarQube y umbrales predefinidos para generar pasos ordenados de refactorización.
+
+Las reglas documentadas incluyen:
+\begin{itemize}
+    \item aplicar \emph{Extract Function} cuando la complejidad ciclomática alcanza 10 o la complejidad cognitiva alcanza 15;
+    \item considerar \emph{Introduce Parameter Object} ante demasiados parámetros;
+    \item considerar \emph{Extract Variable} ante números sin nombre;
+    \item considerar \emph{Inline Function} ante código no utilizado.
+\end{itemize}
+
+\begin{code}[language=Python,
+caption={Métodos principales de \texttt{planner.py}},
+label={lst:planner}]
+def build_refactoring_plan(path: str, report: dict) -> RefactoringPlan:
+    # 1. Extraer metricas originales de SonarQube
+    # 2. Aplicar umbrales documentados
+    # 3. Identificar problemas reportados
+    # 4. Ordenar las acciones de transformacion
+    # 5. Devolver RefactoringPlan
+    ...
+\end{code}
+
+La salida incluye métricas originales, técnicas propuestas, ubicaciones objetivo y reglas de preservación. El siguiente ejemplo muestra una estructura simplificada:
+\begin{code}[language=json]
+{
+    "target_file": "src/main/java/...",
+    "baseline_metrics": {
+        "cyclomatic_complexity": 24.0,
+        "cognitive_complexity": 33.0,
+        "code_smells_count": 1,
+        "sqale_index_minutes": 23.0,
+        "test_coverage_pct": 100.0,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+    },
+    "refactoring_plan": [
+        {
+            "step": 1,
+            "technique": "Extract Function",
+            "target_location": "PricingService.java -> calculate",
+            "justification": "Reducir complejidad",
+            "preservation_rules": ["Conservar firma publica"]
+        }
+    ]
+}
+\end{code}
+
+% Texto original reemplazado:
+% La descripción original contenía errores ortográficos y repetía «plan ejecutable».
+% Se conservaron las reglas explícitas para la complejidad, los parámetros, los números sin nombre y el código no utilizado.
+
+\subsubsection{SonarQubeClient: \texttt{sonarqube.py}}
+\label{sec:sonarqube-client}
+
+El cliente de SonarQube obtiene medidas, problemas de calidad y estados de tareas mediante su API. Los datos recuperados se incorporan al plan y también se usan para comparar el estado original y final.
+
+\begin{code}[language=Python,
+caption={Métodos principales de \texttt{sonarqube.py}},
+label={lst:sonarqube}]
+class SonarQubeClient:
+    def measures(project_key: str, component: str | None = None) -> dict:
+        ...
+
+    def issues(project_key: str, component: str | None = None) -> list[dict]:
+        ...
+
+    def report(project_key: str, component: str | None = None) -> dict:
+        ...
+
+    def wait_for_task(task_id: str, timeout: float = 300) -> dict:
+        ...
+\end{code}
+
+\subsubsection{Java AST Analyzer: \texttt{java\_ast.py}}
+
+El analizador estructural utiliza tree-sitter para describir clases, firmas, campos y cohesión. Esta información ofrece evidencia independiente de la respuesta generada por el modelo.
+
+\begin{code}[language=Python]
+@dataclass
+class AstTypeInfo:
+    qualified_name: str
+    kind: str
+    visibility: str
+    signature: str
+    superclass: str | None
+    interfaces: tuple[str, ...]
+    is_abstract: bool
+    member_signatures: tuple[str, ...]
+    public_mutable_fields: tuple[str, ...]
+    instance_field_count: int
+    lcom4: int | None
+    is_bean: bool
+\end{code}
+
+Las clases se consideran candidatas a descomposición cuando alcanzan al menos dos componentes mediante la medida LCOM4. Las clases identificadas como \emph{beans}, es decir, aquellas que contienen campos privados y métodos accesores, quedan excluidas de esta regla. Las firmas públicas se utilizan para establecer restricciones de conservación.
+
+\subsubsection{Grafo de dependencias: \texttt{dependency\_graph.py}}
+
+El grafo de dependencias utiliza JDeps para relacionar archivos Java y proporcionar contexto a los cambios multiarchivo.
+
+El proceso documentado es:
+\begin{enumerate}
+    \item compilar el proyecto mediante \texttt{mvn test-compile};
+    \item ejecutar \texttt{jdeps -verbose:class -filter:none target/classes};
+    \item relacionar cada clase con su archivo fuente;
+    \item construir las conexiones entre archivos y sus dependientes.
+\end{enumerate}
+
+\begin{code}[language=json]
+{
+    "tool": "jdeps",
+    "file_edges": {
+        "src/main/java/OrderService.java": [
+            "src/main/java/OrderRepository.java",
+            "src/main/java/PaymentClient.java"
+        ],
+        "src/main/java/OrderRepository.java": []
+    },
+    "class_to_file": {
+        "com.example.OrderService": "src/main/java/OrderService.java",
+        "com.example.OrderRepository": "src/main/java/OrderRepository.java"
+    }
+}
+\end{code}
+
+% SUGERENCIA: Si se incluyen diagramas, puede representarse el grafo de dependencias de cada fixture.
+% Solo debería mostrarse el grafo correspondiente a una ejecución y una versión del proyecto conocidas.
+
+\subsection{Acceso al repositorio: \texttt{core/io}}
+\label{sec:io-core}
+
+Esta capa controla el acceso al repositorio Java y limita las operaciones a archivos permitidos y legibles.
+
+\subsubsection{JavaFileLoader: \texttt{file\_loader.py}}
+\label{sec:file-loader}
+
+El cargador descubre archivos Java y excluye directorios como pruebas, resultados de compilación, control de versiones y dependencias externas. El tamaño máximo predeterminado es de 200\,KB por archivo y puede configurarse.
+
+La lectura admite UTF-8, UTF-8 con marca, Latin-1 y CP1252.
+
+\subsubsection{Huellas SHA-256: \texttt{file\_hashes.py}}
+\label{sec:file-hashes}
+
+Las huellas SHA-256 permiten comprobar si las pruebas fueron modificadas, eliminadas o incorporadas durante una ejecución.
+
+\begin{code}[language=Python]
+def compute_test_file_hashes(project_root: Path) -> dict[str, str]:
+    # Calcula SHA-256 de archivos de prueba y recursos bajo src/test
+    ...
+
+def find_modified_tests(project_root: Path, expected: dict) -> list[str]:
+    # Devuelve rutas modificadas, eliminadas o agregadas
+    ...
+\end{code}
+
+\subsection{Refactorización: \texttt{core/refactor}}
+\label{sec:core-refactor}
+
+Esta capa prepara las instrucciones enviadas al Editor y controla las modificaciones aplicadas al proyecto.
+
+\subsubsection{Editor}
+\label{sec:editor}
+
+El Editor recibe el código fuente y el plan generado por el Analizador. Debe aplicar exclusivamente las técnicas y ubicaciones autorizadas, sin eliminar lógica de negocio, anotaciones, bloques de manejo de excepciones o aserciones.
+
+\begin{code}[language=Python]
+Eres el Editor Agent de un sistema de refactorizacion Java.
+Aplica exclusivamente las tecnicas y ubicaciones del plan recibido.
+No elimines logica de negocio, anotaciones Spring/JPA,
+bloques try-catch ni aserciones.
+Respeta todas las reglas de preservacion del plan.
+\end{code}
+
+También se solicita al modelo incluir una justificación inicial y se controlan los tokens protegidos. Las funciones principales son \texttt{build\_editor\_prompt}, \texttt{build\_multi\_file\_editor\_prompt}, \texttt{parse\_single\_file\_editor\_output} y \texttt{parse\_multi\_file\_editor\_output}.
+
+% Texto original reemplazado:
+% Se corrigió el nombre «Edito Agent» y se simplificó la descripción del contenido del prompt.
+% Se conservaron las restricciones sobre lógica de negocio, anotaciones, manejo de excepciones, aserciones y firmas protegidas.
+
+\subsubsection{PatchApplier: \texttt{patch\_applier.py}}
+\label{sec:patch-applier}
+
+\texttt{PatchApplier} escribe los cambios por archivo o a partir de diferencias unificadas. Antes de modificar el proyecto crea una copia de respaldo.
+
+\begin{code}[language=Python]
+def apply_text(path: Path, new_content: str, project_root: Path) -> Path:
+    # 1. Crear respaldo
+    # 2. Escribir el nuevo contenido
+    # 3. Restaurar el respaldo si ocurre un error
+    # 4. Devolver la ruta del respaldo
+    ...
+
+def apply_unified_diff(path: Path, patch: str, project_root: Path) -> Path:
+    # Aplicar un diff unificado
+    ...
+\end{code}
+
+\subsection{Verificación: \texttt{core/verify}}
+\label{sec:core-verify}
+
+El Verificador determina si una transformación puede aprobarse mediante compilación, pruebas, métricas de calidad y clasificación del resultado.
+
+\subsubsection{VerificationPipeline: \texttt{quality\_gate.py}}
+\label{sec:quality-gate}
+
+El proceso de calidad aplica las comprobaciones en el siguiente orden:
+\begin{enumerate}
+    \item compilar el proyecto;
+    \item ejecutar las pruebas;
+    \item obtener las mediciones de SonarQube;
+    \item comparar las métricas originales y finales;
+    \item clasificar el resultado.
+\end{enumerate}
+
+Si la compilación o las pruebas fallan, el cambio se rechaza. También se rechaza si disminuye la cobertura, aumentan los problemas de calidad, aumenta la duplicación o disminuye la calificación de mantenibilidad.
+
+Las categorías documentadas son:
+\begin{itemize}
+    \item \texttt{approved}: no aumenta la complejidad ciclomática y disminuyen al menos 10 minutos de deuda técnica o disminuye la complejidad cognitiva;
+    \item \texttt{category\_2\_tradeoff}: disminuye al menos 10 minutos de deuda técnica y aumenta como máximo 4 puntos la complejidad ciclomática;
+    \item \texttt{category\_1\_ai\_error}: aumenta la complejidad ciclomática sin mejoras suficientes de deuda o complejidad cognitiva;
+    \item \texttt{category\_4\_no\_improvement}: no existen diferencias relevantes;
+    \item \texttt{category\_2\_review}: el resultado presenta mejoras y cambios desfavorables que requieren revisión.
+\end{itemize}
+
+% Texto original reemplazado:
+% «CC» se reemplazó por «complejidad ciclomática» y «debt» por «deuda técnica».
+% Se mantuvieron los criterios aprobados, rechazados y los nombres registrados de las categorías.
+
+% SUGERENCIA: En el capítulo de resultados, indicar cuántas ejecuciones pertenecieron a cada categoría.
+% Si una categoría no aparece en los datos finales, puede eliminarse del resumen o conservarse como criterio configurado.
+
+\subsubsection{CompilerCheck: \texttt{compiler\_check.py}}
+\label{sec:compiler-check}
+
+\texttt{CompilerCheck} confirma que el proyecto sigue siendo construible con Maven o Gradle. La compilación exitosa es una condición previa para continuar con las demás comprobaciones.
+
+\subsubsection{TestRunner: \texttt{test\_runner.py}}
+\label{sec:test-runner}
+
+\texttt{TestRunner} ejecuta las pruebas disponibles en el proyecto. Para Maven utiliza \texttt{mvn clean verify}; para Gradle, \texttt{gradle test}.
+
+\subsubsection{RefactoringMiner 3.0: \texttt{refactoring\_miner.py}}
+\label{sec:refactoring-miner}
+
+RefactoringMiner compara el estado anterior y el estado final para identificar las operaciones reales realizadas. El proceso documentado consiste en:
+\begin{enumerate}
+    \item crear un repositorio temporal;
+    \item guardar el proyecto antes del cambio y crear el primer compromiso;
+    \item guardar el proyecto con el parche propuesto y crear el segundo compromiso;
+    \item ejecutar RefactoringMiner para comparar ambos estados;
+    \item registrar las operaciones detectadas.
+\end{enumerate}
+
+\subsection{Herramientas públicas: \texttt{tools.py}}
+\label{sec:tools-publicas}
+
+Las herramientas públicas permiten que el sistema solicite funciones internas mediante el protocolo de herramientas.
+
+\subsubsection{Herramientas de análisis}
+\label{sec:analysis-tools}
+
+\texttt{analysis\_tools.py} ofrece funciones para listar y leer archivos, analizar código, consultar SonarQube y generar planes.
+
+\begin{code}[language=Python]
+list_java_files(project_root) -> list[str]
+read_java_file(path) -> dict
+analyze_file(path) -> dict
+analyze_project(project_root) -> list[dict]
+fetch_sonar_metrics(project_key, base_url) -> dict
+generate_refactoring_plan(path, project_key, base_url) -> dict
+\end{code}
+
+\subsubsection{Herramientas de verificación}
+\label{sec:verify-tools}
+
+\texttt{verify\_tools.py} permite compilar, ejecutar pruebas y comparar el resultado con las métricas originales.
+
+\begin{code}[language=Python]
+compile_project(project_root) -> dict
+run_tests(project_root) -> dict
+verify_refactoring(project_root, before_metrics, project_key) -> dict
+\end{code}
+
+\subsubsection{Herramientas de refactorización}
+\label{sec:refactor-tools}
+
+\texttt{refactor\_tools.py} permite proponer cambios, aplicar contenido nuevo y construir el prompt del Editor.
+
+\begin{code}[language=Python]
+propose_refactor(path, goal) -> dict
+apply_refactor(path, new_content) -> dict
+editor_prompt(plan, source, dependencies) -> str
+\end{code}
+
+\subsubsection{Esquemas de datos: \texttt{schemas.py}}
+\label{sec:schemas}
+
+Los esquemas de Pydantic normalizan las mediciones y los resultados intercambiados por los componentes.
+
+\begin{code}[language=Python,
+caption={Modelos principales de \texttt{schemas.py}},
+label={lst:schemas}]
+BaselineMetrics
+RefactoringStep
+RefactoringPlan
+RefactoringContract
+MetricDelta
+VerificationReport
+\end{code}
+
+\subsubsection{Contrato multiarchivo v2.0-final}
+\label{sec:contrato-v2}
+
+El contrato define los límites de una operación sobre varios archivos. Contiene los archivos objetivo, el contexto dependiente disponible solo para lectura y las restricciones que deben conservarse.
+
+\begin{code}[language=json,
+caption={Estructura del contrato v2.0-final},
+label={lst:contract_v2}]
+{
+    "plan_contract_version": "v2.0-final",
+    "target_files": ["src/.../File1.java", "src/.../File2.java"],
+    "dependent_context_files": ["src/.../Caller.java"],
+    "preservation_constraints": ["public void process(...) throws Exception"],
+    "preservation_exclusions": [],
+    "test_file_hashes": {"src/test/java/...": "sha256..."},
+    "structural_categories": ["Cat. 1: Jerarquia y Herencia"],
+    "structural_evidence": {},
+    "dependency_graph": {},
+    "analysis_warnings": []
+}
+\end{code}
+
+\subsection{Pruebas y fixtures}
+\label{sec:sistema-pruebas}
+
+La suite valida los componentes mediante pruebas unitarias y proyectos sintéticos. Estos proyectos permiten comprobar compilación, análisis y refactorización bajo condiciones controladas.
+
+\begin{table}[htb]
+\centering
+\caption{Fixtures documentados para las pruebas.}
+\label{tab:fixtures-arquitectura}
+\begin{tabular}{ll}
+\toprule
+\textbf{Fixture} & \textbf{Descripción documentada} \\
+\midrule
+\texttt{demo-analyzer} & Proyecto Maven de 3 clases con complejidad controlada. \\
+\texttt{refactor-lab} & Proyecto real con varias clases, pruebas y SonarQube. \\
+\texttt{test\_project\_java} & Proyecto simplificado en formato ZIP para pruebas unitarias. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Entre las pruebas unitarias se incluyen comprobaciones de compilación, grafo de dependencias, carga de archivos, análisis de estructura, aplicación de cambios, calidad, RefactoringMiner, SonarQube y contratos estructurales.
+
+% Texto original reemplazado:
+% Los nombres de los fixtures y sus descripciones se conservaron.
+% La lista original de archivos se presentó como una estructura textual y se resumió sin eliminar los tipos de pruebas documentados.
+
+\subsection{Interfaz de línea de comandos}
+\label{sec:cli-uso}
+
+La interfaz permite ejecutar análisis individuales, generar planes y aplicar pipelines monoarchivo o multiarchivo desde el entorno local.
+
+\begin{code}[language=bash]
+# Listar archivos Java
+python -m java_agent.main list <project_root>
+
+# Analizar un archivo
+python -m java_agent.main analyze <path>
+
+# Generar plan con SonarQube
+python -m java_agent.main sonar-plan <path> <project_key> --project-root <root>
+
+# Aplicar pipeline completo
+python -m java_agent.main pipeline \
+  <project_root> \
+  <target_file> \
+  <baseline_project_key> \
+  <result_project_key> \
+  --model openai/gpt-4o-mini
+
+# Aplicar pipeline multiarchivo
+python -m java_agent.main pipeline-multi \
+  <project_root> \
+  <baseline_project_key> \
+  <result_project_key> \
+  <file1.java> <file2.java> ... \
+  --plan-override <plan.json>
+\end{code}
+
+Todos los comandos devuelven datos JSON con el estado de la ejecución, el plan generado, el reporte de verificación, el modelo utilizado, los archivos modificados y si se realizó una restauración.
+
+\section{Flujo de ejecución}
+\label{sec:Flujo_ejecucion}
+
+El flujo comienza con el análisis del proyecto y finaliza con un resultado aprobado, rechazado o no aplicable. Los datos del proceso pueden consultarse mediante los registros de ejecución y los reportes estructurados.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/arquitecturra.png}
+    \caption{Arquitectura del sistema.}
+    \label{fig:arquitectura}
+\end{figure}
+
+% Texto original reemplazado:
+% Se conserva la misma figura de arquitectura y su referencia.
+% La descripción anterior se reorganizó para resumir el recorrido completo sin repetir el contenido de las subsecciones.
+
+% SUGERENCIA: La figura puede complementarse con una leyenda que indique qué componentes utilizan modelos de lenguaje y cuáles utilizan herramientas deterministas.
+% Conviene verificar que el nombre visual de cada componente coincida con los nombres usados en el texto: Analizador, Editor y Verificador.
+
+\endinput

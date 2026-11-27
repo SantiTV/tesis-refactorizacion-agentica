@@ -1,0 +1,22 @@
+{
+  "source_repository": "synthetic (curated for this thesis)",
+  "source_commit": null,
+  "source_module": "com.example.shapes",
+  "selected_paths": [
+    "src/main/java/com/example/shapes/Shape.java",
+    "src/main/java/com/example/shapes/Rectangle.java",
+    "src/main/java/com/example/shapes/Circle.java",
+    "src/test/java/com/example/shapes/ShapeHierarchyTest.java"
+  ],
+  "structural_target": "Cat. 1: Jerarquia y Herencia",
+  "rationale": "Clase base abstracta Shape con metodos abstractos area/perimeter y una clasificacion con condicionales anidados; Rectangle y Circle la extienden. classify_structure debe etiquetar el escenario como Cat. 1 por las relaciones de herencia entre clases objetivo.",
+  "adaptations": [
+    "Codigo sintetico curado a mano, no proviene de un repositorio real.",
+    "POM autocontenido con Maven Compiler, Surefire y JaCoCo alineado al patron del fixture Dijkstra.",
+    "El test usa org.junit.Test (JUnit 4.13.2).",
+    "La complejidad plantada vive en Shape.classify() para dejar margen de refactor sin alterar la API publica."
+  ],
+  "planted_smells": [
+    "Complejidad cognitiva/ciclomatica elevada por condicionales anidados en Shape.classify()."
+  ]
+}

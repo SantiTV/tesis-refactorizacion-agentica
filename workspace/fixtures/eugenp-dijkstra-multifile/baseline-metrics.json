@@ -1,0 +1,14 @@
+{
+  "project_key": "eugenp-dijkstra-multifile-baseline",
+  "source": "SonarQube",
+  "metrics": {
+    "complexity": 22.0,
+    "cognitive_complexity": 10.0,
+    "code_smells": 9.0,
+    "sqale_index": 32.0,
+    "coverage": 89.0,
+    "sqale_rating": 1.0,
+    "duplicated_lines_density": 0.0
+  },
+  "note": "Referencia informativa del primer scan. El pipeline consulta la baseline real en SonarQube y no sustituye medidas ausentes por cero."
+}

@@ -1,0 +1,108 @@
+\chapter{Estado del Arte}
+\label{chap:estado-arte}
+
+\section{Evaluaciones directas y enfoques multiagente}
+\label{sec:evaluaciones_directas_multiagente}
+
+La evaluación de los modelos de lenguaje en tareas de modificación de código puede realizarse de diferentes maneras. Los enfoques directos incluyen métodos como \emph{zero-shot}, \emph{few-shot} y el encadenamiento de instrucciones o razonamientos. Estos métodos solicitan al modelo que genere o modifique el código a partir de una entrada determinada, sin distribuir el trabajo entre componentes especializados.
+
+Los enfoques multiagente distribuyen el proceso entre varios componentes. Cada componente puede encargarse de analizar el código, elaborar un plan, aplicar cambios o comprobar el resultado. Esta organización permite separar la generación de modificaciones de su evaluación, lo cual es relevante cuando el objetivo es comparar modelos de lenguaje bajo criterios comunes.
+
+Los estudios revisados coinciden en que medir únicamente si el código generado compila no permite valorar completamente una refactorización. También es necesario revisar si se conserva el comportamiento original, si se modifican las pruebas y si las métricas de calidad muestran mejoras o cambios adicionales.
+
+% Texto original reemplazado:
+% En esta sección se contrastan los estudios que evalúan modelos de lenguaje mediante enfoques directos o monolíticos —como zero-shot, few-shot y chain-of-thought— con aquellos que emplean sistemas multiagente, basados en la orquestación de agentes especializados.
+% El objetivo es identificar brechas en la literatura y justificar la necesidad del presente estudio.
+
+\section{Análisis crítico de brechas en la literatura}
+\label{sec:analisis-brechas-literatura}
+
+\subsection{Degradación de las pruebas y la cobertura}
+\label{sec:degradacion-suites-pruebas-cobertura}
+
+Una de las principales dificultades al evaluar código refactorizado consiste en comprobar que el comportamiento del sistema no haya cambiado. Las pruebas unitarias permiten realizar esta comprobación, pero su resultado puede verse afectado si el modelo modifica las propias pruebas para facilitar que el código compile.
+
+En el estudio de REFINE, la preservación de llamadas críticas a \texttt{assert} y \texttt{fail} se mantuvo únicamente en el 57.1\,\% de los casos revisados \cite{waseem26refine}. Estos resultados indican que una prueba aprobada no demuestra por sí sola que el comportamiento original haya sido conservado. También se han identificado problemas relacionados con las aserciones en suites de pruebas generadas automáticamente \cite{cordeiro26empirical}.
+
+Si un modelo elimina una prueba o cambia sus condiciones para que el resultado sea aprobado, la tasa de pruebas aprobadas deja de representar una medida fiable del desempeño. Por ello, en este estudio se separa la responsabilidad de generar código de la responsabilidad de verificarlo, y se controla que el Editor no modifique las pruebas unitarias existentes.
+
+% Texto original reemplazado:
+% En el estudio de REFINE, el análisis de verificación reportó que la preservación de llamadas críticas a assert y fail se mantuvo en el 57.1\,\% de los casos.
+% Si un modelo modifica o elimina aserciones de los archivos de prueba para lograr que el código compile, la tasa de pruebas aprobadas deja de ser una garantía suficiente.
+% Esta limitación se aborda mediante la validación del instrumento descrita en la Sección~\ref{sec:metodologia-validacion}.
+
+% SUGERENCIA: Si se dispone de un análisis propio sobre la integridad de las pruebas, puede añadirse cuántas suites fueron modificadas o rechazadas y cómo se detectó esta situación.
+
+\subsection{Optimización local y efectos sobre varios archivos}
+\label{sec:optimizacion-local}
+
+Mejorar un solo archivo no garantiza mejorar el proyecto completo. Los cambios realizados en una parte del código pueden afectar a otras clases, métodos o archivos que dependen de ella.
+
+Los resultados de SmellBench muestran esta situación. En ese estudio, un agente resolvió 31 problemas de calidad, pero introdujo 140 nuevos, con un cambio neto de $-109$ problemas \cite{dinu26smellbench}. Este resultado indica que la optimización de una parte aislada puede mejorar una métrica y, al mismo tiempo, generar nuevas dificultades de mantenimiento.
+
+Por esta razón, la arquitectura de este proyecto incorpora una fase de verificación y permite realizar cambios en varios archivos mediante el Editor multiarquivo. Sin embargo, las modificaciones siguen estando limitadas a las acciones propuestas por el Analizador y no incluyen la creación o eliminación de archivos ni la modificación de las pruebas.
+
+% Texto original reemplazado:
+% Los resultados de SmellBench muestran que un agente puede resolver problemas existentes y, al mismo tiempo, introducir otros nuevos.
+% Según los resultados reportados, el agente resolvió 31 smells, pero introdujo 140 nuevos, con un cambio neto de -109.
+% Estos resultados sugieren que optimizar un archivo de manera aislada puede tener efectos en cadena.
+% Por ello, el diseño del entorno evaluado considera cambios multiarchivo y separa las responsabilidades de sus agentes.
+
+% SUGERENCIA: Cuando se presenten los resultados experimentales, conviene separar las mejoras obtenidas en un solo archivo de las obtenidas o degradadas en múltiples archivos.
+
+\subsection{Dificultad para distinguir patrones intencionales}
+\label{sec:incapacidad-aislamiento}
+
+Las herramientas de análisis pueden señalar partes del código que consideran problemáticas, aunque esas partes hayan sido diseñadas para cumplir una responsabilidad específica. Por ejemplo, en SmellBench se reportaron falsas señales de análisis sobre patrones válidos de diseño, como \emph{Facade} \cite{dinu26smellbench}.
+
+Esta dificultad debe considerarse al evaluar una refactorización. Si el modelo recibe como criterio único eliminar todos los problemas detectados, podría transformar decisiones de diseño que no necesitan cambios. También existe el riesgo de que la misma herramienta que genera el plan sea la única responsable de juzgar su resultado.
+
+El presente estudio reduce este riesgo mediante una separación de funciones. El Analizador identifica candidatos de mejora con base en reglas y métricas deterministas. El Editor aplica las modificaciones propuestas y el Verificador compara el código antes y después de la transformación. Esta separación permite que el modelo no actúe simultáneamente como planificador y juez del cambio.
+
+% Texto original reemplazado:
+% En SmellBench se reportaron falsos positivos de herramientas de análisis estático.
+% Por ejemplo, algunos patrones detectados correspondían a decisiones de diseño intencionales, como Facade.
+% Por ello, si no se separan las fases de diagnóstico y generación del parche, el modelo puede intentar eliminar patrones válidos.
+% El presente estudio evita este riesgo utilizando el Analizador como componente determinista y reservando al Editor la generación de las transformaciones.
+
+% SUGERENCIA: Puede justificarse más claramente por qué algunos umbrales o métricas no generan por sí solos una acción automática.
+% La fuente de cada umbral y su relación con el comportamiento real del proyecto deberían quedar documentadas.
+
+\subsection{Variabilidad entre modelos y proveedores}
+\label{sec:variabilidad-modelos}
+
+Los estudios revisados también muestran que cada modelo puede aplicar estilos de modificación diferentes. Estas diferencias pueden aparecer en el tamaño de los cambios, en la selección de métodos o clases que se modifican y en la cantidad de código nuevo que se propone.
+
+Una arquitectura común permite reducir el efecto de estas diferencias al establecer las mismas etapas de entrada, edición y verificación para todos los modelos. Sin embargo, las respuestas pueden seguir variando entre ejecuciones y proveedores. Por esta razón, el diseño experimental debe incluir varias repeticiones y conservar el registro de las ejecuciones.
+
+El presente estudio utiliza una única arquitectura para comparar modelos de distinta escala a través de OpenRouter. Las comparaciones consideran la compilación, las pruebas, las métricas de calidad y los datos de uso registrados en cada ejecución.
+
+% SUGERENCIA: Cuando existan datos experimentales definitivos, pueden agregarse los modelos evaluados, el número de repeticiones y los criterios empleados para seleccionar las ejecuciones válidas.
+% Conviene mantener separadas las diferencias atribuibles al modelo de las diferencias atribuibles al proveedor o a la disponibilidad del servicio.
+
+\section{Posicionamiento del presente estudio}
+\label{sec:posicionamiento-estudio}
+
+Como resultado de la revisión, se identifican tres dificultades principales para evaluar modelos de lenguaje en refactorización: la modificación no controlada de las pruebas, la introducción de nuevos problemas al optimizar una parte del código y la dificultad para distinguir mejoras reales de cambios innecesarios o incorrectos.
+
+Estas dificultades están relacionadas con el problema planteado en la introducción. Evaluar solo la respuesta del modelo no permite determinar si una refactorización conserva el comportamiento del programa ni si mejora su calidad. Por esta razón, se requiere un entorno que combine al modelo con herramientas que revisen el resultado de manera consistente.
+
+El presente estudio se centra en la comparación de modelos de lenguaje de diferente escala mediante una arquitectura formada por Analizador, Editor y Verificador. El entorno busca comprobar si los modelos de menor escala pueden generar cambios comparables a los de modelos de mayor capacidad, dentro de un conjunto controlado de proyectos Java.
+
+La implementación de esta aproximación se presenta en el
+Capítulo~\ref{chap:arquitectura-entorno}. Los procedimientos utilizados para
+comprobar la validez del instrumento se describen en el
+Capítulo~\ref{chap:validacion-instrumento}. Finalmente, la comparación de los
+modelos evaluados se presenta en el capítulo de resultados.
+
+% Texto original reemplazado:
+% Como resultado del análisis de la literatura, se identifican varios desafíos que representan un problema para la evaluación de modelos de lenguaje.
+% Cada modelo aplica estilos de edición distintos.
+% GPT-5.5 genera transformaciones compactas; Gemini 3.1 realiza eliminaciones masivas de código; Opus 4.8 abusa de la extracción de métodos.
+% De ahí que el presente estudio se centra en la evaluación de modelos de lenguaje de diferente escala.
+% La combinación de LLM y arquitecturas multiagente ofrece potencial para mejorar la eficiencia y efectividad de la refactorización.
+
+% SUGERENCIA: La comparación final puede reforzarse con un cuadro breve que relacione las brechas identificadas, los estudios que las describen y la respuesta proporcionada por la arquitectura propuesta.
+% Si se conoce el conjunto definitivo de resultados, conviene mencionar en el cierre qué brecha se esperaba superar y qué evidencia permitirá comprobarlo.
+
+\endinput

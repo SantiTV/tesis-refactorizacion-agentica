@@ -1,0 +1,126 @@
+{
+  "plan_contract_version": "v2.0-final",
+  "target_files": [
+    "src/main/java/com/example/shapes/Shape.java",
+    "src/main/java/com/example/shapes/Rectangle.java",
+    "src/main/java/com/example/shapes/Circle.java"
+  ],
+  "plan_mode": "auto",
+  "plan_override_sha256": null,
+  "baseline_project_metrics": {
+    "cyclomatic_complexity": 15.0,
+    "cognitive_complexity": 23.0,
+    "code_smells_count": 1,
+    "sqale_index_minutes": 13.0,
+    "test_coverage_pct": 85.7,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "dependent_context_files": [],
+  "preservation_constraints": [
+    "public abstract class com.example.shapes.Shape",
+    "protected com.example.shapes.Shape#<init>(String)",
+    "public com.example.shapes.Shape#getLabel(): String",
+    "public abstract com.example.shapes.Shape#area(): double",
+    "public abstract com.example.shapes.Shape#perimeter(): double",
+    "public com.example.shapes.Shape#classify(): String",
+    "public class com.example.shapes.Rectangle extends Shape",
+    "public com.example.shapes.Rectangle#<init>(double,double)",
+    "public com.example.shapes.Rectangle#area(): double",
+    "public com.example.shapes.Rectangle#perimeter(): double",
+    "public class com.example.shapes.Circle extends Shape",
+    "public com.example.shapes.Circle#<init>(double)",
+    "public com.example.shapes.Circle#area(): double",
+    "public com.example.shapes.Circle#perimeter(): double"
+  ],
+  "preservation_exclusions": [],
+  "test_file_hashes": {
+    "src/test/java/com/example/shapes/ShapeHierarchyTest.java": "5bfbcf7ef6f3c344bd176bc97f76c929c3629842a36d82d3ad5f2aa22d385187"
+  },
+  "structural_categories": [
+    "Cat. 1: Jerarquía y Herencia",
+    "Cat. 2: Reubicación y Acoplamiento",
+    "Cat. 3: Descomposición y Encapsulamiento"
+  ],
+  "structural_evidence": {
+    "Cat. 1: Jerarquía y Herencia": [
+      "com.example.shapes.Shape es interfaz o abstracta",
+      "com.example.shapes.Rectangle extends Shape",
+      "com.example.shapes.Circle extends Shape"
+    ],
+    "Cat. 2: Reubicación y Acoplamiento": [
+      "src/main/java/com/example/shapes/Circle.java -> src/main/java/com/example/shapes/Shape.java",
+      "src/main/java/com/example/shapes/Rectangle.java -> src/main/java/com/example/shapes/Shape.java"
+    ],
+    "Cat. 3: Descomposición y Encapsulamiento": [
+      "com.example.shapes.Shape: LCOM4=2"
+    ]
+  },
+  "dependency_graph": {
+    "tool": "jdeps",
+    "tool_version": "22.0.2",
+    "granularity": "class",
+    "classes_dir": "target/classes",
+    "file_edges": {
+      "src/main/java/com/example/shapes/Circle.java": [
+        "src/main/java/com/example/shapes/Shape.java"
+      ],
+      "src/main/java/com/example/shapes/Rectangle.java": [
+        "src/main/java/com/example/shapes/Shape.java"
+      ]
+    },
+    "unmapped_classes": []
+  },
+  "analysis_warnings": [],
+  "file_plans": {
+    "src/main/java/com/example/shapes/Shape.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\inheritance-shapes-qwen3a3b-v3-r3\\src\\main\\java\\com\\example\\shapes\\Shape.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 9.0,
+        "cognitive_complexity": 23.0,
+        "code_smells_count": 1,
+        "sqale_index_minutes": 13.0,
+        "test_coverage_pct": 80.6,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Extract Function",
+          "target_location": "Shape.java -> método reportado por SonarQube",
+          "justification": "Reducir la complejidad ciclomática o cognitiva del método.",
+          "preservation_rules": [
+            "Conservar la firma pública y el manejo de excepciones."
+          ]
+        }
+      ]
+    },
+    "src/main/java/com/example/shapes/Rectangle.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\inheritance-shapes-qwen3a3b-v3-r3\\src\\main\\java\\com\\example\\shapes\\Rectangle.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 3.0,
+        "cognitive_complexity": 0.0,
+        "code_smells_count": 0,
+        "sqale_index_minutes": 0.0,
+        "test_coverage_pct": 100.0,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": []
+    },
+    "src/main/java/com/example/shapes/Circle.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\inheritance-shapes-qwen3a3b-v3-r3\\src\\main\\java\\com\\example\\shapes\\Circle.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 3.0,
+        "cognitive_complexity": 0.0,
+        "code_smells_count": 0,
+        "sqale_index_minutes": 0.0,
+        "test_coverage_pct": 100.0,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": []
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "plan_contract_version": "v2.0-final",
+  "target_files": [
+    "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Node.java"
+  ],
+  "plan_mode": "auto",
+  "plan_override_sha256": null,
+  "baseline_project_metrics": {
+    "cyclomatic_complexity": 22.0,
+    "cognitive_complexity": 10.0,
+    "code_smells_count": 9,
+    "sqale_index_minutes": 32.0,
+    "test_coverage_pct": 89.0,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "dependent_context_files": [],
+  "preservation_constraints": [
+    "public class com.baeldung.algorithms.dijkstra.Dijkstra",
+    "public static com.baeldung.algorithms.dijkstra.Dijkstra#calculateShortestPathFromSource(Graph,Node): Graph",
+    "public class com.baeldung.algorithms.dijkstra.Graph",
+    "public com.baeldung.algorithms.dijkstra.Graph#addNode(Node): void",
+    "public com.baeldung.algorithms.dijkstra.Graph#getNodes(): Set<Node>",
+    "public com.baeldung.algorithms.dijkstra.Graph#setNodes(Set<Node>): void",
+    "public class com.baeldung.algorithms.dijkstra.Node",
+    "public com.baeldung.algorithms.dijkstra.Node#<init>(String)",
+    "public com.baeldung.algorithms.dijkstra.Node#addDestination(Node,int): void",
+    "public com.baeldung.algorithms.dijkstra.Node#getName(): String",
+    "public com.baeldung.algorithms.dijkstra.Node#setName(String): void",
+    "public com.baeldung.algorithms.dijkstra.Node#getAdjacentNodes(): Map<Node,Integer>",
+    "public com.baeldung.algorithms.dijkstra.Node#setAdjacentNodes(Map<Node,Integer>): void",
+    "public com.baeldung.algorithms.dijkstra.Node#getDistance(): Integer",
+    "public com.baeldung.algorithms.dijkstra.Node#setDistance(Integer): void",
+    "public com.baeldung.algorithms.dijkstra.Node#getShortestPath(): List<Node>",
+    "public com.baeldung.algorithms.dijkstra.Node#setShortestPath(LinkedList<Node>): void"
+  ],
+  "preservation_exclusions": [],
+  "test_file_hashes": {
+    "src/test/java/com/baeldung/algorithms/dijkstra/DijkstraAlgorithmLongRunningUnitTest.java": "e5f5087255a32bb4c784cc8f5a036abb8ebb4d671b82fc66963789137b1bf17c"
+  },
+  "structural_categories": [
+    "Cat. 2: Reubicación y Acoplamiento",
+    "Cat. 3: Descomposición y Encapsulamiento"
+  ],
+  "structural_evidence": {
+    "Cat. 2: Reubicación y Acoplamiento": [
+      "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java -> src/main/java/com/baeldung/algorithms/dijkstra/Graph.java",
+      "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java -> src/main/java/com/baeldung/algorithms/dijkstra/Node.java",
+      "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java -> src/main/java/com/baeldung/algorithms/dijkstra/Node.java"
+    ],
+    "Cat. 3: Descomposición y Encapsulamiento": [
+      "com.baeldung.algorithms.dijkstra.Node: LCOM4=4"
+    ]
+  },
+  "dependency_graph": {
+    "tool": "jdeps",
+    "tool_version": "22.0.2",
+    "granularity": "class",
+    "classes_dir": "target/classes",
+    "file_edges": {
+      "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java": [
+        "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java",
+        "src/main/java/com/baeldung/algorithms/dijkstra/Node.java"
+      ],
+      "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java": [
+        "src/main/java/com/baeldung/algorithms/dijkstra/Node.java"
+      ]
+    },
+    "unmapped_classes": []
+  },
+  "analysis_warnings": [],
+  "file_plans": {
+    "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\dijkstra-multifile-qwen3a3b-v3-r4\\src\\main\\java\\com\\baeldung\\algorithms\\dijkstra\\Dijkstra.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 9.0,
+        "cognitive_complexity": 10.0,
+        "code_smells_count": 3,
+        "sqale_index_minutes": 12.0,
+        "test_coverage_pct": 95.7,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Extract Variable",
+          "target_location": "Dijkstra.java -> Rename this method name to match the regular expression '^[a-z][a-zA-Z0-9]*$'.",
+          "justification": "Nombrar la condición o constante para hacer explícita su intención.",
+          "preservation_rules": [
+            "Modificar únicamente la zona indicada por el plan.",
+            "No eliminar lógica, anotaciones ni aserciones."
+          ]
+        }
+      ]
+    },
+    "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\dijkstra-multifile-qwen3a3b-v3-r4\\src\\main\\java\\com\\baeldung\\algorithms\\dijkstra\\Graph.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 3.0,
+        "cognitive_complexity": 0.0,
+        "code_smells_count": 0,
+        "sqale_index_minutes": 0.0,
+        "test_coverage_pct": 71.4,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": []
+    },
+    "src/main/java/com/baeldung/algorithms/dijkstra/Node.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\dijkstra-multifile-qwen3a3b-v3-r4\\src\\main\\java\\com\\baeldung\\algorithms\\dijkstra\\Node.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 10.0,
+        "cognitive_complexity": 0.0,
+        "code_smells_count": 1,
+        "sqale_index_minutes": 10.0,
+        "test_coverage_pct": 80.0,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Extract Function",
+          "target_location": "Node.java -> método reportado por SonarQube",
+          "justification": "Reducir la complejidad ciclomática o cognitiva del método.",
+          "preservation_rules": [
+            "Conservar la firma pública y el manejo de excepciones."
+          ]
+        }
+      ]
+    }
+  }
+}

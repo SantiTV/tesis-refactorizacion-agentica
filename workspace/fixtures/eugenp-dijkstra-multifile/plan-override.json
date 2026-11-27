@@ -1,0 +1,39 @@
+{
+  "target_files": [
+    "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Graph.java",
+    "src/main/java/com/baeldung/algorithms/dijkstra/Node.java"
+  ],
+  "file_plans": {
+    "src/main/java/com/baeldung/algorithms/dijkstra/Dijkstra.java": {
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Extract Function",
+          "target_location": "Dijkstra.java -> calculateShortestPathFromSource, procesamiento de nodos adyacentes",
+          "justification": "Separar el procesamiento de cada nodo adyacente para reducir la complejidad del algoritmo sin cambiar el resultado.",
+          "preservation_rules": [
+            "Conservar la firma pública calculateShortestPathFromSource.",
+            "Conservar la actualización de distancias y caminos mínimos.",
+            "Mantener la coordinación con Graph y Node."
+          ]
+        }
+      ]
+    },
+    "src/main/java/com/baeldung/algorithms/dijkstra/Node.java": {
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Rename Variable",
+          "target_location": "Node.java -> campo shortestPath y sus referencias internas",
+          "justification": "Usar un nombre interno más claro sin cambiar los métodos públicos getShortestPath y setShortestPath.",
+          "preservation_rules": [
+            "Conservar la API pública de Node.",
+            "No cambiar el tipo ni el contenido del camino calculado.",
+            "No modificar la relación entre Dijkstra y Node."
+          ]
+        }
+      ]
+    }
+  }
+}

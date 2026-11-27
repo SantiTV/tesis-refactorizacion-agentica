@@ -1,0 +1,96 @@
+{
+  "schema_version": 2,
+  "run_id": "4cd50246-f1cd-4971-80d8-71f22d257b66",
+  "started_at": "2026-11-20T03:45:29.387540+00:00",
+  "finished_at": "2026-11-20T03:48:16.979891+00:00",
+  "command": "pipeline-multi",
+  "task_id": "inheritance-shapes",
+  "repetition": 4,
+  "plan_mode": "auto",
+  "plan_override_sha256": null,
+  "plan_sha256": "9760f1a5d9c7b5d3a482d4210b04884c4f70c7eab906311539d340f6e8444b22",
+  "target_files": [
+    "src/main/java/com/example/shapes/Shape.java",
+    "src/main/java/com/example/shapes/Rectangle.java",
+    "src/main/java/com/example/shapes/Circle.java"
+  ],
+  "baseline_missing_metrics": [],
+  "model": "z-ai/glm-4.5-air",
+  "model_returned": "z-ai/glm-4.5-air",
+  "provider_host": "openrouter.ai",
+  "temperature": 0,
+  "max_tokens": 8192,
+  "extra_body": null,
+  "finish_reasons": [
+    "error"
+  ],
+  "truncated": false,
+  "usage_available": true,
+  "tokens_in": 2493,
+  "tokens_out": 2403,
+  "reasoning_tokens": 2403,
+  "editor_latency_s": 160.23591149999993,
+  "editor_calls": [
+    {
+      "files": [
+        "src/main/java/com/example/shapes/Shape.java",
+        "src/main/java/com/example/shapes/Rectangle.java",
+        "src/main/java/com/example/shapes/Circle.java"
+      ],
+      "tokens_in": 2493,
+      "tokens_out": 2403,
+      "editor_latency_s": 160.23591149999993,
+      "finish_reason": "error"
+    }
+  ],
+  "system_prompt_sha256": "3a7d46e4d9b0e5b7199063a08e959868b02994906d78ea3bb10b67b687b2bda8",
+  "user_prompt_sha256": "e0654d5fe38a3e54a862aa7023eac721f36cd952e75ce2a9a44cd6cee306f9d0",
+  "fixture_commit": "783a0d46518bbe2a4bfbde4c8d739ac14e96a2a6",
+  "fixture_dirty_at_start": false,
+  "agent_commit": "783a0d46518bbe2a4bfbde4c8d739ac14e96a2a6",
+  "agent_dirty": false,
+  "gate_version": "4",
+  "metrics_scope": "project",
+  "sdk_max_retries": 2,
+  "sonar_version": "9.9.8.100196",
+  "jdk_version": "22.0.2",
+  "maven_version": "Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)\nMaven home: C:\\ProgramData\\chocolatey\\lib\\maven\\apache-maven-3.10.0\nJava version: 22.0.2, vendor: Oracle Corporation, runtime: C:\\Program Files\\Java\\jdk-22\nDefault locale: es_MX, platform encoding: UTF-8, time zone: America/Bogota\nOS name: \"windows 11\", version: \"10.0\", arch: \"amd64\", family: \"windows\"",
+  "python_version": "3.13.1",
+  "tests_tree_sha256_before": "3903d55b538d0665b0af2a67f4cfb7efbd5c090e5ebca046490d418a63c8a2b6",
+  "tests_tree_sha256_after": null,
+  "tests_modified": null,
+  "plan_contract_version": "v2.0-final",
+  "contract_sha256": "dee0596a4ac285ab4b6d728bf8305d3c366d9ca8e4b82719c436f3e7f2aa2703",
+  "structural_categories": [
+    "Cat. 1: Jerarquía y Herencia",
+    "Cat. 2: Reubicación y Acoplamiento",
+    "Cat. 3: Descomposición y Encapsulamiento"
+  ],
+  "dependent_context_files": [],
+  "test_file_hashes": {
+    "src/test/java/com/example/shapes/ShapeHierarchyTest.java": "5bfbcf7ef6f3c344bd176bc97f76c929c3629842a36d82d3ad5f2aa22d385187"
+  },
+  "dependency_tool_version": "22.0.2",
+  "analysis_warnings": [],
+  "status": "error",
+  "failure_stage": "editor_output_invalid",
+  "compile_success": null,
+  "tests_success": null,
+  "rollback_performed": false,
+  "no_candidates": false,
+  "verification_reasons": [
+    "EditorOutputInvalidError: El Editor multiarchivo devolvió JSON inválido"
+  ],
+  "metrics_before": {
+    "cyclomatic_complexity": 15.0,
+    "cognitive_complexity": 23.0,
+    "code_smells_count": 1,
+    "sqale_index_minutes": 13.0,
+    "test_coverage_pct": 85.7,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "metrics_after": {},
+  "deltas": {},
+  "changed_files": []
+}

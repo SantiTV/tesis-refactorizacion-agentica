@@ -1,0 +1,63 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Material no publicado (ver README.md)
+.agents/
+workspace/experiments_archivo/
+workspace/prueba-readme-sonar/
+workspace/fixture-evaluacion-ia/
+workspace/fixtures/tutorials-source/
+scripts/deprecated/
+*-runner.log
+
+# Artefactos de compilación LaTeX
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.idx
+*.ind
+*.ilg
+*.blg
+*.bbl
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.v2.tex
+*.v3.tex
+thesis-template/main.pdf
+
+# Java / Maven / Gradle y salidas de SonarQube
+target/
+.m2/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+.scannerwork/
+.sonar/
+report-task.txt
+
+# IDE y sistema operativo
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

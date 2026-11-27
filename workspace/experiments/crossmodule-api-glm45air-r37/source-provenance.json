@@ -1,0 +1,23 @@
+{
+  "source_repository": "synthetic (curated for this thesis)",
+  "source_commit": null,
+  "source_module": "com.example.pricing + com.example.checkout",
+  "selected_paths": [
+    "src/main/java/com/example/pricing/PricingService.java",
+    "src/main/java/com/example/pricing/PricingRequest.java",
+    "src/main/java/com/example/checkout/CheckoutController.java",
+    "src/test/java/com/example/checkout/CheckoutControllerTest.java"
+  ],
+  "structural_target": "Cat. 4: Reescritura de API Cross-Module",
+  "rationale": "PricingService y PricingRequest (paquete com.example.pricing) exponen la API publica. CheckoutController vive en com.example.checkout (paquete distinto) y es call site directo de esa API. classify_structure registra evidencia de Cat. 4 cuando existen callers que usan la API publica (member_signatures) de las clases objetivo; aqui el consumidor esta en otro paquete, por lo que cualquier cambio de firma es una refactorizacion cross-module.",
+  "adaptations": [
+    "Codigo sintetico curado a mano, no proviene de un repositorio real.",
+    "POM autocontenido con Maven Compiler, Surefire y JaCoCo alineado al patron del fixture Dijkstra.",
+    "El test usa org.junit.Test (JUnit 4.13.2) y ejercita la API via el call site de checkout.",
+    "quote() recibe muchos parametros sueltos a proposito para habilitar Introduce Parameter Object."
+  ],
+  "planted_smells": [
+    "Metodo con demasiados parametros: PricingService.quote(String, int, double, double, boolean).",
+    "Complejidad por descuentos escalonados anidados en PricingService.quote."
+  ]
+}

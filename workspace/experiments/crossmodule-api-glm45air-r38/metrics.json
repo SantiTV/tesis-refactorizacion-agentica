@@ -1,0 +1,260 @@
+{
+  "schema_version": 2,
+  "run_id": "f60b7a09-a2a2-4c5b-951b-3334fbd759c2",
+  "started_at": "2026-11-26T23:42:46.988929+00:00",
+  "finished_at": "2026-11-26T23:44:14.884698+00:00",
+  "command": "pipeline-multi",
+  "task_id": "crossmodule-api",
+  "repetition": 38,
+  "plan_mode": "auto",
+  "plan_override_sha256": null,
+  "plan_sha256": "afd58a0bc261dfc363b3c0b689ceb8f53aeb7719471002c0e6e58ceb58414b81",
+  "target_files": [
+    "src/main/java/com/example/pricing/PricingService.java",
+    "src/main/java/com/example/pricing/PricingRequest.java"
+  ],
+  "baseline_missing_metrics": [],
+  "model": "z-ai/glm-4.5-air",
+  "model_returned": "z-ai/glm-4.5-air",
+  "provider_host": "openrouter.ai",
+  "temperature": 0,
+  "max_tokens": 8192,
+  "extra_body": null,
+  "finish_reasons": [
+    "stop"
+  ],
+  "truncated": false,
+  "usage_available": true,
+  "tokens_in": 2605,
+  "tokens_out": 5000,
+  "reasoning_tokens": 3991,
+  "editor_latency_s": 55.80507129999751,
+  "editor_calls": [
+    {
+      "files": [
+        "src/main/java/com/example/pricing/PricingService.java",
+        "src/main/java/com/example/pricing/PricingRequest.java",
+        "src/main/java/com/example/checkout/CheckoutController.java"
+      ],
+      "tokens_in": 2605,
+      "tokens_out": 5000,
+      "editor_latency_s": 55.80507129999751,
+      "finish_reason": "stop"
+    }
+  ],
+  "system_prompt_sha256": "3a7d46e4d9b0e5b7199063a08e959868b02994906d78ea3bb10b67b687b2bda8",
+  "user_prompt_sha256": "86fa4052e161651d325660c5d246d894638349112d81c04170cd5dc9e615494e",
+  "fixture_commit": "4d4acd6b83ff482e577bcd88b95b7c1ab18a43a8",
+  "fixture_dirty_at_start": false,
+  "agent_commit": "4d4acd6b83ff482e577bcd88b95b7c1ab18a43a8",
+  "agent_dirty": false,
+  "gate_version": "4",
+  "metrics_scope": "project",
+  "sdk_max_retries": 2,
+  "sonar_version": "9.9.8.100196",
+  "jdk_version": "22.0.2",
+  "maven_version": "Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)\nMaven home: C:\\ProgramData\\chocolatey\\lib\\maven\\apache-maven-3.10.0\nJava version: 22.0.2, vendor: Oracle Corporation, runtime: C:\\Program Files\\Java\\jdk-22\nDefault locale: es_MX, platform encoding: UTF-8, time zone: America/Bogota\nOS name: \"windows 11\", version: \"10.0\", arch: \"amd64\", family: \"windows\"",
+  "python_version": "3.13.1",
+  "tests_tree_sha256_before": "36472b31265d6689f1912831f1257182c8007ffefd4fde832e3d023d5c8fb60d",
+  "tests_tree_sha256_after": "36472b31265d6689f1912831f1257182c8007ffefd4fde832e3d023d5c8fb60d",
+  "tests_modified": false,
+  "plan_contract_version": "v2.0-final",
+  "contract_sha256": "efce05f27d7a18bc12952c0606192da9b9e73e924efa8635cc9c2a9be8f3f1d0",
+  "structural_categories": [
+    "Cat. 2: Reubicación y Acoplamiento",
+    "Cat. 4: Reescritura de API Cross-Module"
+  ],
+  "dependent_context_files": [
+    "src/main/java/com/example/checkout/CheckoutController.java"
+  ],
+  "test_file_hashes": {
+    "src/test/java/com/example/checkout/CheckoutControllerTest.java": "633a5741d39055d37f2242d35d312382f29d021fe30ea115e3dfb96ebe889361"
+  },
+  "dependency_tool_version": "22.0.2",
+  "analysis_warnings": [],
+  "status": "approved",
+  "failure_stage": "none",
+  "baseline_project_key": "crossmodule-api-multifile-baseline",
+  "result_project_key": "crossmodule-api-multifile-glm45air-rep38",
+  "changed_files": [
+    "src/main/java/com/example/pricing/PricingService.java",
+    "src/main/java/com/example/pricing/PricingRequest.java",
+    "src/main/java/com/example/checkout/CheckoutController.java"
+  ],
+  "recorded_at": "2026-11-26T23:44:14.884663+00:00",
+  "compile_success": true,
+  "tests_success": true,
+  "rollback_performed": false,
+  "verifier_metrics_scope": "project",
+  "evaluation_category": "category_4_api_approved",
+  "net_code_smells_removed": 1,
+  "refactoring_miner_status": "completed",
+  "refactoring_miner_error": null,
+  "refactoring_operations": [
+    {
+      "type": "Extract Variable",
+      "description": "Extract Variable request : PricingRequest in method public checkoutExempt(sku String, quantity int, unitPrice double) : double from class com.example.checkout.CheckoutController",
+      "leftSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 28,
+          "endLine": 28,
+          "startColumn": 9,
+          "endColumn": 74,
+          "codeElementType": "RETURN_STATEMENT",
+          "description": "statement with the initializer of the extracted variable",
+          "codeElement": null
+        }
+      ],
+      "rightSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 28,
+          "endLine": 28,
+          "startColumn": 24,
+          "endColumn": 67,
+          "codeElementType": "VARIABLE_DECLARATION_STATEMENT",
+          "description": "extracted variable declaration",
+          "codeElement": "request : PricingRequest"
+        },
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 29,
+          "endLine": 29,
+          "startColumn": 9,
+          "endColumn": 68,
+          "codeElementType": "RETURN_STATEMENT",
+          "description": "statement with the name of the extracted variable",
+          "codeElement": null
+        }
+      ]
+    },
+    {
+      "type": "Merge Variable",
+      "description": "Merge Variable [sku : String, quantity : int] to request : PricingRequest in method public checkoutExempt(sku String, quantity int, unitPrice double) : double from class com.example.checkout.CheckoutController",
+      "leftSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 27,
+          "endLine": 27,
+          "startColumn": 34,
+          "endColumn": 44,
+          "codeElementType": "SINGLE_VARIABLE_DECLARATION",
+          "description": "merged variable declaration",
+          "codeElement": "sku : String"
+        },
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 27,
+          "endLine": 27,
+          "startColumn": 46,
+          "endColumn": 58,
+          "codeElementType": "SINGLE_VARIABLE_DECLARATION",
+          "description": "merged variable declaration",
+          "codeElement": "quantity : int"
+        },
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 27,
+          "endLine": 29,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "original method declaration",
+          "codeElement": "public checkoutExempt(sku String, quantity int, unitPrice double) : double"
+        }
+      ],
+      "rightSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 28,
+          "endLine": 28,
+          "startColumn": 24,
+          "endColumn": 67,
+          "codeElementType": "VARIABLE_DECLARATION_STATEMENT",
+          "description": "new variable declaration",
+          "codeElement": "request : PricingRequest"
+        },
+        {
+          "filePath": "src/main/java/com/example/checkout/CheckoutController.java",
+          "startLine": 27,
+          "endLine": 30,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "method declaration with merged variables",
+          "codeElement": "public checkoutExempt(sku String, quantity int, unitPrice double) : double"
+        }
+      ]
+    },
+    {
+      "type": "Remove Parameter",
+      "description": "Remove Parameter sku : String in method public quote(sku String, quantity int, unitPrice double, discountRate double, taxExempt boolean) : double from class com.example.pricing.PricingService",
+      "leftSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/pricing/PricingService.java",
+          "startLine": 23,
+          "endLine": 23,
+          "startColumn": 25,
+          "endColumn": 35,
+          "codeElementType": "SINGLE_VARIABLE_DECLARATION",
+          "description": "removed parameter",
+          "codeElement": "sku : String"
+        },
+        {
+          "filePath": "src/main/java/com/example/pricing/PricingService.java",
+          "startLine": 19,
+          "endLine": 42,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "original method declaration",
+          "codeElement": "public quote(sku String, quantity int, unitPrice double, discountRate double, taxExempt boolean) : double"
+        }
+      ],
+      "rightSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/pricing/PricingService.java",
+          "startLine": 19,
+          "endLine": 42,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "method declaration with removed parameter",
+          "codeElement": "public quote(quantity int, unitPrice double, discountRate double, taxExempt boolean) : double"
+        }
+      ]
+    }
+  ],
+  "churn_added_lines": 5,
+  "churn_deleted_lines": 4,
+  "no_candidates": false,
+  "verification_reasons": [
+    "Cat. 4: operación de API confirmada por RefactoringMiner sin regresiones. La caída de cobertura (-2.4) se debe a código protegido por preservation_constraints que dejó de usarse."
+  ],
+  "metrics_before": {
+    "cyclomatic_complexity": 14.0,
+    "cognitive_complexity": 8.0,
+    "code_smells_count": 1,
+    "sqale_index_minutes": 5.0,
+    "test_coverage_pct": 94.7,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "metrics_after": {
+    "cyclomatic_complexity": 14.0,
+    "cognitive_complexity": 8.0,
+    "code_smells_count": 0.0,
+    "sqale_index_minutes": 0.0,
+    "test_coverage_pct": 92.3,
+    "duplicated_lines_density": 0.0
+  },
+  "deltas": {
+    "cyclomatic_complexity": 0.0,
+    "cognitive_complexity": 0.0,
+    "code_smells_count": -1.0,
+    "sqale_index_minutes": -5.0,
+    "test_coverage_pct": -2.4000000000000057,
+    "duplicated_lines_density": 0.0
+  }
+}

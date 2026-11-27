@@ -1,0 +1,33 @@
+{
+  "target_files": [
+    "src/main/java/com/example/pricing/PricingService.java",
+    "src/main/java/com/example/pricing/PricingRequest.java"
+  ],
+  "file_plans": {
+    "src/main/java/com/example/pricing/PricingService.java": {
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Introduce Parameter Object",
+          "target_location": "PricingService.java -> quote, demasiados parametros sueltos (sku, quantity, unitPrice, discountRate, taxExempt)",
+          "justification": "Agrupar los parametros relacionados de la cotizacion en un objeto para reducir el acoplamiento de la firma publica consumida por el modulo checkout, sin cambiar el precio calculado.",
+          "preservation_rules": [
+            "Conservar el resultado observable del calculo para las mismas entradas.",
+            "Actualizar los call sites de forma coherente si cambia la firma de quote.",
+            "No alterar la logica de descuentos escalonados ni el redondeo final."
+          ]
+        },
+        {
+          "step": 2,
+          "technique": "Extract Function",
+          "target_location": "PricingService.java -> quote, calculo escalonado de descuentos",
+          "justification": "Extraer la seleccion del descuento escalonado a una funcion auxiliar privada para reducir la complejidad cognitiva del metodo publico.",
+          "preservation_rules": [
+            "Conservar el precio total calculado.",
+            "No cambiar los umbrales de cantidad ni los porcentajes de descuento."
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+% !TEX root = ./../main.tex
+
+\chapter{Conclusiones}
+\label{chap:conclusiones}
+
+Este capítulo responde las preguntas de investigación planteadas en el capítulo introductorio y evalúa el cumplimiento de los objetivos. Las cifras detalladas de aprobaciones, hashes y corridas se presentan en el Capítulo~\ref{chap:resultados}, por lo que aquí se retoman solo los datos necesarios para sustentar cada conclusión. Las conclusiones se limitan a las corridas que usan la versión vigente del Gate (versión 4) y el prompt multiarchivo posterior al ajuste que pidió devolver también los archivos sin cambios.
+
+\section{Respuesta a las preguntas de investigación}
+\label{sec:respuesta-preguntas}
+
+\subsection{P.I.1: tasa de compilación exitosa entre modelos}
+\label{sec:respuesta-pi1}
+
+% SUGERENCIA: Las cifras por modelo y categoría están en la Tabla~\ref{tab:compilacion-modelos}. Si se añade una columna por categoría en esa tabla, este párrafo no necesita cambios.
+Claude Haiku 5.5 compiló en todas sus corridas válidas, 20 de 20 (Tabla~\ref{tab:compilacion-modelos}). GLM 4.5 Air y Qwen3 30B-A3B compilaron en la mayoría de sus corridas. Las fallas de GLM 4.5 Air se deben a salidas inválidas del Editor en la categoría 1. En Qwen3 30B-A3B, las fallas de compilación de la categoría 4 tienen un mismo origen: el modelo cambió la firma de un método público y no actualizó la llamada desde otra clase.
+
+% Texto anterior (version 2): «Con el prompt vigente, Claude Haiku 5.5 compiló en todas sus corridas válidas. GLM 4.5 Air compiló en la mayoría de sus corridas, y los dos casos restantes no llegaron a compilar porque el Editor devolvió una salida inválida, en la categoría 1. Qwen3 30B-A3B compiló en la mayoría de sus corridas de las categorías 1 a 3, pero en la categoría 4 solo una de sus cinco corridas oficiales compiló. Los cuatro fallos de compilación de esa categoría tienen un mismo origen: el modelo cambió la firma de un método público y no actualizó la llamada desde otra clase.»
+
+La compilación, por sí sola, no separa bien a los modelos en este experimento. La diferencia aparece cuando la tarea exige propagar el cambio entre archivos. Por eso, la tasa de compilación debe leerse junto con el tipo de tarea y no como un indicador general de capacidad.
+
+\subsection{P.I.2: métricas de calidad y deuda técnica}
+\label{sec:respuesta-pi2}
+
+% SUGERENCIA: Las métricas por celda están en la Tabla~\ref{tab:metricas-aprobadas}. Este párrafo describe solo la dirección de los cambios.
+En la categoría 1, las aprobaciones reducen la complejidad cognitiva y los code smells, y pueden aumentar la ciclomática. En la categoría 2, el cambio de nombre reduce un code smell sin modificar la complejidad. En la categoría 3, las variaciones son pequeñas. En la categoría 4, la complejidad no cambia, y solo dos aprobaciones de GLM 4.5 Air reducen un code smell. Las cifras por celda están en la Tabla~\ref{tab:metricas-aprobadas}. Esto indica que la extracción de métodos puede reducir la carga de lectura de un método y, a la vez, añadir ramas nuevas. La métrica elegida para medir complejidad debe reportarse por separado, porque una sola cifra no describe ambos efectos.
+
+% Texto anterior (version 2): «En las categorías 1 a 3, las refactorizaciones aprobadas redujeron la complejidad cognitiva. En las categorías 1 y 2 también redujeron los code smells, mientras que en la categoría 4 la única aprobación con el prompt vigente no cambió ni la complejidad ni los smells. En la categoría de jerarquía de clases, la complejidad ciclomática aumentó de forma leve mientras la cognitiva bajó de manera clara. Esto indica que la extracción de métodos puede reducir la carga de lectura de un método y, a la vez, añadir ramas nuevas. La métrica elegida para medir complejidad debe reportarse por separado, porque una sola cifra no describe ambos efectos.»
+
+La cobertura de pruebas tuvo un papel decisivo en la aprobación. En la categoría de descomposición de clases, el Gate rechazó la mayoría de las propuestas porque la cobertura bajó entre una y cuatro décimas de punto, aunque las propuestas compilaban y superaban las pruebas. Por tanto, la cobertura no solo mide la calidad de las pruebas, sino que también puede bloquear cambios estructuralmente válidos. Esta regla debe presentarse como una limitación del criterio de aprobación y no como una medida neutra del desempeño del modelo. En las categorías 1 a 3, cualquier caída de cobertura veta la aprobación. En la categoría 4, el Gate tolera la caída solo si el código protegido que dejó de usarse la explica.
+
+En la categoría multiarchivo, las aprobaciones bajan la cobertura. El criterio de Gate versión 4 las acepta solo cuando la caída la explica el código protegido por el contrato, y RefactoringMiner confirma la operación de firma. Este caso muestra que el criterio de aprobación debe considerar la estructura del cambio y no únicamente las variaciones de métricas.
+
+% Texto anterior (version 2): «En la categoría multiarchivo, el cambio aprobado redujo la cobertura en una magnitud que el criterio vigente aceptó, porque la parte del código que dejó de usarse estaba protegida por el contrato. Este caso muestra que el criterio de aprobación debe considerar la estructura del cambio y no únicamente las variaciones de métricas.»
+
+\subsection{P.I.3: costo de ejecución frente a mejoras}
+\label{sec:respuesta-pi3}
+
+El costo se estimó con los tokens registrados y con las tarifas públicas de OpenRouter consultadas el 26 de noviembre de 2026 (Tabla~\ref{tab:costo-estimado-modelos}). Por aprobación, el modelo más barato es Qwen3 30B-A3B, con US\$0,00117, y el más caro es GLM 4.5 Air, con US\$0,00626. Claude Haiku 5.5 queda en US\$0,00265 y obtuvo la mayor proporción de aprobaciones. El promedio de tokens de salida por corrida va de 920 en Qwen3 30B-A3B a 3\,793 en GLM 4.5 Air. Esta cifra es una estimación, no el gasto facturado; el proveedor efectivo y las tarifas aplicadas durante las corridas no se registraron (Sección~\ref{sec:discusion-tiempo-costo}). Por ello, la comparación de costo es indicativa.
+% Texto anterior (version 3): La estimación con las tarifas públicas consultadas favorece a Qwen3 30B-A3B en costo por aprobación, mientras Claude Haiku 5.5 obtuvo la mayor proporción de aprobaciones. Como se detalla en la Sección~\ref{sec:discusion-tiempo-costo}, los precios actuales no corresponden necesariamente a los aplicados durante las corridas y no se conoce el proveedor efectivo; por ello, el resultado permite una comparación indicativa, no una medición del costo histórico.
+
+% Texto anterior reemplazado: «La tercera pregunta no puede responderse con los datos disponibles. El entorno registra tokens de entrada y salida, tokens de razonamiento y tiempos de ejecución, pero no registra el precio que cada proveedor cobra por esos tokens. Sin ese precio, no es posible calcular un costo por refactorización aprobada ni comparar el costo con la mejora obtenida. Esta pregunta requiere añadir la tarifa vigente de cada modelo en el momento de la ejecución.
+%
+% Los tiempos y los tokens sí permiten una observación preliminar. El modelo que más tokens de razonamiento consumió fue también el de mayor duración por corrida, mientras que el modelo sin tokens de razonamiento fue el que menos tokens de salida produjo. Esta relación es descriptiva y no permite afirmar que un modelo de mayor escala justifique su costo.»
+
+\section{Cumplimiento de los objetivos}
+\label{sec:cumplimiento-objetivos}
+
+El objetivo específico de diseñar e implementar el entorno local con herramientas deterministas se cumplió. El entorno integra un Analizador, un Editor y un Verificador, y se usó en todas las corridas que sustentan este capítulo. Su validación se describe en el Capítulo~\ref{chap:validacion-instrumento}.
+
+El objetivo de evaluar la tasa de compilación y las variaciones en las métricas de calidad se cumplió de forma parcial. Se midieron la compilación, las pruebas y las métricas de cada corrida, pero el número de repeticiones por celda es pequeño. Las comparaciones entre modelos son, por tanto, descriptivas.
+
+El objetivo de comparar el costo de ejecución con las mejoras obtenidas se cumplió parcialmente. Se estimó el costo por corrida y por aprobación con tarifas públicas de noviembre de 2026 y los tokens registrados (Tabla~\ref{tab:costo-estimado-modelos}). No se dispone del costo facturado ni de las tarifas efectivas de cada corrida.
+% Texto anterior (version 3): El objetivo de comparar el costo de ejecución con las mejoras obtenidas se cumplió parcialmente: se calculó una estimación con tarifas públicas y consumo de tokens, pero no se dispone de las tarifas históricas ni del costo efectivamente facturado.
+
+% Texto anterior reemplazado: «El objetivo de comparar el costo de ejecución con las mejoras obtenidas no se cumplió. Los datos disponibles no incluyen precios por token, así que la comparación económica queda pendiente.»
+
+\section{Limitaciones}
+\label{sec:limitaciones-conclusiones}
+
+Las conclusiones deben leerse con las siguientes restricciones.
+
+\begin{itemize}
+    \item \textbf{Muestra pequeña.} Cada celda tiene entre tres y cinco corridas válidas. Con ese tamaño, las diferencias entre modelos son descriptivas y no constituyen una prueba estadística de superioridad.
+    \item \textbf{Repeticiones poco independientes.} Con temperatura cero, algunas corridas del mismo modelo produjeron salidas casi idénticas. Esto reduce la información que aportan las repeticiones.
+    \item \textbf{Criterio del Gate ajustado tras observar resultados.} La versión 4 del criterio de aprobación se diseñó a partir de los rechazos de las corridas anteriores. Las aprobaciones obtenidas con esa versión deben presentarse como resultados de un criterio ajustado, no de un criterio fijado de antemano.
+    \item \textbf{Veto de cobertura.} La regla de cobertura controla buena parte de los rechazos de la categoría de descomposición. Los resultados de esa categoría dependen de esa regla.
+    \item \textbf{Lote de categoría 4.} El lote vigente tiene cinco corridas válidas por modelo. GLM 4.5 Air tiene dos soluciones aprobadas distintas, por lo que su tasa de aprobación no corresponde a una sola solución.
+    \item \textbf{Fixtures sintéticos.} Los proyectos Java son controlados y no representan la diversidad de un proyecto real, como indica el alcance del documento introductorio.
+    \item \textbf{Equivalencia de soluciones.} Dos soluciones con el mismo hash normalizado coinciden en código, pero no se verificó su comportamiento con pruebas independientes para cada variante.
+    \item \textbf{Proveedor.} Los modelos se consultaron a través de OpenRouter, por lo que las respuestas pueden variar según el proveedor, como se indica en el alcance del estudio.
+    \item \textbf{Costo estimado.} El costo es una estimación con tarifas públicas de noviembre de 2026, no el gasto facturado. El proveedor y la tarifa efectiva de cada corrida no se registraron.
+\end{itemize}
+
+% Texto anterior (version 2), elemento que se eliminó: «\textbf{Cobertura de la categoría multiarchivo.} La comparación de Claude Haiku 5.5 y GLM 4.5 Air en la categoría multiarchivo se hizo con el prompt anterior al ajuste. Con el prompt vigente, solo Qwen3 30B-A3B tiene corridas válidas en esa categoría. Por ello, no es posible comparar los tres modelos en la categoría multiarchivo bajo las mismas condiciones.»
+
+\section{Trabajo futuro}
+\label{sec:trabajo-futuro}
+
+Quedan dos líneas de trabajo que surgen de estos resultados.
+
+En primer lugar, evaluar si la evidencia estructural obtenida con el análisis de árboles sintácticos permite distinguir los cambios correctos de las regresiones reales dentro del Gate. Esta comparación debe hacerse de forma controlada, con y sin esa evidencia, sobre el mismo conjunto de corridas.
+
+En segundo lugar, validar la estimación de costo registrando en cada corrida el proveedor utilizado, la tarifa vigente, los tokens facturados por tipo y el costo total, de modo que pueda calcularse el costo histórico por refactorización aprobada.
+
+Estas líneas no se han ejecutado en este trabajo. Se presentan como continuación del estudio.
+
+% Texto anterior (version 2): «Quedan tres líneas de trabajo que surgen de estos resultados. En primer lugar, equiparar las condiciones de la categoría multiarchivo. Esto requiere repetir las corridas de los modelos que no tienen resultados con el prompt vigente, bajo el mismo criterio, para que la comparación entre modelos sea directa. En segundo lugar, evaluar si la evidencia estructural...» (la primera línea, sobre repetir corridas, ya se realizó con los lotes r36 a r41 y r31 a r35 y se retiró.)
+
+\section{Cierre}
+\label{sec:cierre-conclusiones}
+
+Los resultados muestran que la capacidad de un modelo para refactorizar código no se explica solo por su escala. La fiabilidad observada depende de la tarea, de la propagación de cambios entre archivos, del contrato que define la salida y de las reglas que aprueban o rechazan una propuesta. El entorno propuesto permite observar estas condiciones de forma reproducible, aunque las comparaciones entre modelos requieren más repeticiones y condiciones equiparadas antes de generalizarse.

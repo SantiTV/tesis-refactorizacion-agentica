@@ -1,0 +1,102 @@
+{
+  "plan_contract_version": "v2.0-final",
+  "target_files": [
+    "src/main/java/com/example/report/ReportBuilder.java",
+    "src/main/java/com/example/report/ReportLine.java"
+  ],
+  "plan_mode": "auto",
+  "plan_override_sha256": null,
+  "baseline_project_metrics": {
+    "cyclomatic_complexity": 13.0,
+    "cognitive_complexity": 4.0,
+    "code_smells_count": 3,
+    "sqale_index_minutes": 30.0,
+    "test_coverage_pct": 97.7,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "dependent_context_files": [],
+  "preservation_constraints": [
+    "public class com.example.report.ReportBuilder",
+    "public com.example.report.ReportBuilder#formatTitle(String): String",
+    "public com.example.report.ReportBuilder#formatLine(ReportLine): String",
+    "public com.example.report.ReportBuilder#addLine(ReportLine): void",
+    "public com.example.report.ReportBuilder#total(): double",
+    "public com.example.report.ReportBuilder#average(): double",
+    "public com.example.report.ReportBuilder#getLines(): List<ReportLine>",
+    "public class com.example.report.ReportLine",
+    "public com.example.report.ReportLine#<init>(String,double)",
+    "public com.example.report.ReportLine#getDescription(): String",
+    "public com.example.report.ReportLine#getAmount(): double"
+  ],
+  "preservation_exclusions": [],
+  "test_file_hashes": {
+    "src/test/java/com/example/report/ReportBuilderTest.java": "cb1909e0ddcbb761390bc96ecfb7982b534fb41cbeef360fa0e3ec00841cd478"
+  },
+  "structural_categories": [
+    "Cat. 2: Reubicación y Acoplamiento",
+    "Cat. 3: Descomposición y Encapsulamiento"
+  ],
+  "structural_evidence": {
+    "Cat. 2: Reubicación y Acoplamiento": [
+      "src/main/java/com/example/report/ReportBuilder.java -> src/main/java/com/example/report/ReportLine.java"
+    ],
+    "Cat. 3: Descomposición y Encapsulamiento": [
+      "com.example.report.ReportBuilder: LCOM4=2",
+      "com.example.report.ReportBuilder#indent: campo público mutable",
+      "com.example.report.ReportBuilder#separator: campo público mutable",
+      "com.example.report.ReportBuilder#upperCaseTitle: campo público mutable"
+    ]
+  },
+  "dependency_graph": {
+    "tool": "jdeps",
+    "tool_version": "22.0.2",
+    "granularity": "class",
+    "classes_dir": "target/classes",
+    "file_edges": {
+      "src/main/java/com/example/report/ReportBuilder.java": [
+        "src/main/java/com/example/report/ReportLine.java"
+      ]
+    },
+    "unmapped_classes": []
+  },
+  "analysis_warnings": [],
+  "file_plans": {
+    "src/main/java/com/example/report/ReportBuilder.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\godclass-report-glm45air-v3-r4\\src\\main\\java\\com\\example\\report\\ReportBuilder.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 10.0,
+        "cognitive_complexity": 4.0,
+        "code_smells_count": 3,
+        "sqale_index_minutes": 30.0,
+        "test_coverage_pct": 97.3,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Extract Function",
+          "target_location": "ReportBuilder.java -> método reportado por SonarQube",
+          "justification": "Reducir la complejidad ciclomática o cognitiva del método.",
+          "preservation_rules": [
+            "Conservar la firma pública y el manejo de excepciones."
+          ]
+        }
+      ]
+    },
+    "src/main/java/com/example/report/ReportLine.java": {
+      "target_file": "C:\\Users\\Usuario\\Documents\\Tesis\\java_agent\\workspace\\experiments\\godclass-report-glm45air-v3-r4\\src\\main\\java\\com\\example\\report\\ReportLine.java",
+      "baseline_metrics": {
+        "cyclomatic_complexity": 3.0,
+        "cognitive_complexity": 0.0,
+        "code_smells_count": 0,
+        "sqale_index_minutes": 0.0,
+        "test_coverage_pct": 100.0,
+        "maintainability_rating": "1.0",
+        "duplicated_lines_density": 0.0
+      },
+      "refactoring_plan": []
+    }
+  }
+}

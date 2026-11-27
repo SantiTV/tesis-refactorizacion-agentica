@@ -1,0 +1,5 @@
+{
+  "status": "error",
+  "error": "EditorOutputInvalidError: El Editor multiarchivo devolvió JSON inválido",
+  "failure_stage": "editor_output_invalid"
+}

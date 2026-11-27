@@ -1,0 +1,116 @@
+% !TEX root = ./../main.tex
+
+\chapter{Introducción}
+\label{chap:introducción}
+
+\section{Contexto y motivación}
+\label{sec:contexto_motivacion}
+
+La refactorización permite mejorar la estructura y el mantenimiento del código sin modificar su comportamiento. Esta actividad requiere comprender el proyecto, identificar los cambios necesarios y comprobar que el programa siga funcionando después de ser modificado.
+
+Los modelos de lenguaje de gran escala han demostrado capacidad para apoyar tareas de generación y modificación de código. Sin embargo, su uso en refactorización presenta dificultades, pues pueden producir cambios que no corresponden al comportamiento original, perder el contexto en proyectos extensos o modificar las pruebas sin una revisión adecuada. Por esta razón, los resultados generados por estos modelos deben evaluarse antes de integrarse en un proyecto.
+
+Como señala \citet{cordeiro26empirical}, el 39,\% de las refactorizaciones generadas por modelos de lenguaje puede incluir cambios que alteran la funcionalidad original del programa. De manera similar, \citet{oueslati25refagent} reporta que el uso de retroalimentación dentro de un sistema de agentes eleva la tasa mediana de compilación del 48.0\,\% al 87.0\,\% y la tasa de aprobación de pruebas del 44.5\,\% al 90.0\,\%. Estos resultados muestran que una arquitectura organizada puede mejorar la revisión y aplicación de cambios generados por los modelos.
+
+En este contexto, una arquitectura multiagente puede distribuir las tareas necesarias para analizar el código, preparar las modificaciones y comprobarlas. Las herramientas de análisis automático pueden apoyar esta organización al aportar resultados reproducibles sobre el estado del código. De esta manera, las decisiones de un modelo pueden contrastarse con criterios de compilación, pruebas y métricas de calidad.
+
+% Texto original reemplazado:
+% La refactorización de codigo es a la fecha una tecnica impresindible para garantizar la prevalencia de buenas practicas de programación.
+% Son estas tecnicas las que permiten reconocer patrones de diseño, reducir la deuda técnica y mejorar la mantenibilidad del software.
+% Sin embargo, la refactorización de código es una tarea compleja que requiere un conocimiento profundo del dominio y del código fuente.
+% En este contexto, los modelos de lenguaje de gran escala (LLM) han emergido como herramientas prometedoras para asistir en la refactorización de código.
+% La llegada de los (LLM) como herramientas de refactorización de codigo ha planteado nuevos desafíos y preguntas de investigación.
+% Es clave considerar que los (LLM) cuentan con limitaciones, que en la práctica dificultan su aplicabilidad.
+% Por ejemplo, suelen alucinar o perder el contexto de la conversación cuando manejan repositorios grandes.
+% La arquitectura multiagente ha surgido como un enfoque útil para abordar estos desafíos.
+% Como señala \citet{cordeiro26empirical}, el 39,\% de las refactorizaciones generadas por LLMs alucinan cambios que alteran la funcionalidad original del programa.
+% \citet{oueslati25refagent} reporta que el bucle de retroalimentación eleva la tasa de compilación y la tasa de aprobación de pruebas.
+% Las herramientas de análisis estático funcionan como un soporte determinista para la evaluación de los agentes.
+
+\section{Planteamiento del problema}
+\label{sec:planteamiento_problema}
+
+Una dificultad central consiste en evaluar el desempeño de los modelos de lenguaje de manera comparable y reproducible. Una conversación aislada con un modelo puede depender de su respuesta generada, mientras que una prueba basada únicamente en la compilación no siempre permite comprobar si se conservaron las características deseadas del sistema.
+
+El problema se amplía al considerar modelos de diferentes capacidades y costos. Para decidir qué modelo conviene utilizar, no basta con observar si modifica el código; también es necesario comprobar si el resultado compila, si las pruebas siguen aprobándose y si las métricas de calidad presentan mejoras o deterioros.
+
+Como alternativa a una evaluación basada exclusivamente en el modelo, este proyecto propone una herramienta agéntica para la refactorización de código Java. La herramienta integra un Analizador, un Editor y un Verificador. El Analizador genera un plan con base en métricas deterministas; el Editor utiliza un modelo de lenguaje para aplicar las modificaciones; y el Verificador inspecciona el resultado mediante compilación, pruebas y herramientas de análisis.
+
+De esta forma, el entorno permite comparar modelos de distinta escala bajo las mismas condiciones y relacionar su desempeño con el costo de ejecución. El problema de investigación consiste en determinar el uso correcto de la arquitectura agéntica propuesta, sin introducir errores ni degradar la calidad del código.
+
+% Texto original reemplazado:
+% La evaluación de estos modelos mediante agentes es un paso clave para garantizar la disminución de errores.
+% Además representa una oportunidad de medir distintos modelos para comparar de una forma segura y reproducible los resultados.
+% También es posible conocer una relación costo-beneficio para estimar el costo de la solución acorde al modelo usado.
+% La arquitectura de este proyecto funciona como un entorno agéntico para evaluar el desempeño de los LLM en tareas de refactorización de código.
+% Se busca la construcción de una herramienta agéntica de refactorización de código Java para fines de desarrollo de software.
+% La herramienta contará con un \emph{harness} que integrará herramientas de análisis estático.
+
+% SUGERENCIA: Si se dispone de datos de costo por ejecución, tiempos o consumo de tokens validados, pueden agregarse al planteamiento sin modificar el alcance actual.
+
+\section{Preguntas de investigación e hipótesis}
+\label{sec:preguntas_hipotesis}
+
+\begin{itemize}
+    \item P.I.1: ¿Cómo varía la tasa de compilación exitosa entre modelos de lenguaje de menor escala y modelos de mayor escala al ser evaluados con el entorno agéntico propuesto?
+    \item P.I.2: ¿Cómo se relacionan las métricas de calidad y deuda técnica obtenidas con las herramientas de análisis con el desempeño de cada modelo?
+    \item P.I.3: ¿Existe un nivel de capacidad del modelo a partir del cual los beneficios adicionales dejan de justificar el costo de ejecución?
+\end{itemize}
+
+% Texto original reemplazado:
+% P.I.1: ¿Cómo varía la tasa de compilación exitosa entre modelos de lenguaje de pequeña escala y modelos de mayor escala al ser evaluados bajo nuestro entorno agéntico?
+% P.I.2: ¿De qué manera influyen las métricas de calidad y deuda técnica evaluadas por las herramientas de análisis estático en el desempeño de cada modelo?
+% ¿Existe un punto de inflexión en el cual el beneficio aportado por la arquitectura deja de compensar la capacidad o esfuerzo del modelo evaluado?
+% SUGERENCIA: Si el documento incluirá hipótesis formales, deben formularse como afirmaciones comprobables y vincularse con las respuestas de estas preguntas.
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+\begin{itemize}
+    \item \textbf{Objetivo general:} Comparar el desempeño de modelos de lenguaje de diferente escala en tareas de refactorización sobre código Java mediante una arquitectura agéntica formada por un Analizador, un Editor y un Verificador.
+    \item \textbf{Objetivos específicos:}
+    \begin{itemize}
+        \item Diseñar e implementar el entorno de ejecución local que incorpora herramientas deterministas para el análisis y la verificación del código.
+        \item Evaluar la tasa de compilación y las variaciones en las métricas de calidad obtenidas por cada modelo.
+        \item Comparar el costo de ejecución con las mejoras logradas en el código para identificar las diferencias entre modelos de distinta escala.
+    \end{itemize}
+\end{itemize}
+
+% Texto original reemplazado:
+% Objetivo General: Comparar el desempeño de modelos de lenguaje de diferente escala en tareas de refactorización multiarchivo sobre código Java, utilizando una arquitectura agéntica (Analizador, Editor y Verificador) y las métricas de calidad de herramientas estáticas para determinar la viabilidad de modelos de menor tamaño.
+% Diseñar e implementar el entorno de orquestación local (basado en LangChain) incorporando herramientas deterministas para el análisis y verificación del código.
+% Evaluar la tasa de compilación exitosa y las variaciones en las métricas de calidad (complejidad ciclomática, code smells y deuda técnica en SonarQube) para cada escala de modelo evaluada.
+% Analizar la relación costo-beneficio entre la capacidad del modelo y las mejoras obtenidas en el código Java refactorizado.
+
+\section{Alcance y limitaciones}
+\label{sec:alcance_limitaciones}
+
+\begin{itemize}
+    \item El estudio se centra en la refactorización de código Java y excluye otros lenguajes de programación.
+    \item Los modelos evaluados deben ser compatibles con la arquitectura propuesta y accesibles mediante OpenRouter.
+    \item Los proyectos Java utilizados forman un conjunto controlado de archivos sintéticos.
+    \item El entorno requiere Java 17 o superior y Apache Maven.
+    \item El proceso se ejecuta localmente y utiliza LangChain para la coordinación, SonarQube para el análisis y OpenRouter para acceder a los modelos.
+    \item Las modificaciones se realizan a partir de un plan generado con umbrales predefinidos y se limitan a las acciones propuestas por el Analizador.
+    \item El Editor no crea ni elimina archivos y no modifica las pruebas unitarias existentes.
+    \item La validación considera compilación, pruebas unitarias y métricas de SonarQube, como complejidad, code smells, deuda técnica, cobertura y líneas duplicadas.
+    \item Los resultados pueden variar según las respuestas de los modelos y el proveedor utilizado a través de OpenRouter.
+\end{itemize}
+
+% Texto original reemplazado:
+% El estudio se centrará en la refactorización de código Java, excluyendo otros lenguajes de programación.
+% Se evaluarán modelos de lenguaje de diferentes escalas, pero se limitará a aquellos que sean accesibles y compatibles con la arquitectura propuesta.
+% La evaluación se realizará en un entorno controlado, utilizando un conjunto específico de proyectos Java.
+% El desarrollo se enfoca en proyectos de código fuente en Java (versión 17 o superior) gestionados mediante Apache Maven.
+% Se implementa un pipeline desplegado localmente con LangChain.
+% Las reglas de edición están guiadas por un plan generado por planner.py a partir de umbrales predefinidos.
+% La validación se basa en métricas estándar de SonarQube y heurísticas de diagnóstico local.
+% El alcance está limitado al uso de fixtures sintéticos de código Java.
+% Las transformaciones estarán restringidas a las acciones sugeridas por el plan enriquecido.
+% Los resultados obtenidos por distintos modelos pueden variar acorde al proveedor asignado en OpenRouter.
+
+En resumen, esta investigación desarrolla un entorno de evaluación de refactorización de código Java basado en modelos de lenguaje y herramientas de análisis automático. Los capítulos siguientes presentan la revisión de estudios relacionados, el diseño de la arquitectura, la validación del entorno y los resultados obtenidos al comparar los modelos seleccionados.
+
+% SUGERENCIA: En el cierre puede añadirse una breve enumeración de los hallazgos principales solamente después de confirmar que los resultados finales están definidos.
+
+\endinput

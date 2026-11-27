@@ -1,0 +1,338 @@
+{
+  "schema_version": 2,
+  "run_id": "757cc9b7-43f2-4c3d-ac0d-53ec37fa7868",
+  "started_at": "2026-11-20T02:36:20.634933+00:00",
+  "finished_at": "2026-11-20T02:37:10.417714+00:00",
+  "command": "pipeline-multi",
+  "task_id": "godclass-report",
+  "repetition": 2,
+  "plan_mode": "auto",
+  "plan_override_sha256": null,
+  "plan_sha256": "3b83efb5dabec51b1bade548c3121f3bb93197ffd8401e61eaed2b1e4f51f47b",
+  "target_files": [
+    "src/main/java/com/example/report/ReportBuilder.java",
+    "src/main/java/com/example/report/ReportLine.java"
+  ],
+  "baseline_missing_metrics": [],
+  "model": "anthropic/claude-haiku-5.5",
+  "model_returned": "anthropic/claude-haiku-5.5",
+  "provider_host": "openrouter.ai",
+  "temperature": 0,
+  "max_tokens": 8192,
+  "extra_body": null,
+  "finish_reasons": [
+    "stop"
+  ],
+  "truncated": false,
+  "usage_available": true,
+  "tokens_in": 3752,
+  "tokens_out": 2922,
+  "reasoning_tokens": 1451,
+  "editor_latency_s": 11.69943229999626,
+  "editor_calls": [
+    {
+      "files": [
+        "src/main/java/com/example/report/ReportBuilder.java",
+        "src/main/java/com/example/report/ReportLine.java"
+      ],
+      "tokens_in": 3752,
+      "tokens_out": 2922,
+      "editor_latency_s": 11.69943229999626,
+      "finish_reason": "stop"
+    }
+  ],
+  "system_prompt_sha256": "3a7d46e4d9b0e5b7199063a08e959868b02994906d78ea3bb10b67b687b2bda8",
+  "user_prompt_sha256": "de750523325dc66a159b2fd1fc1bbd372906bfb7f40add09cf5883a752b83436",
+  "fixture_commit": "41b5926eb895ecd2a1a894f12dfdd177c49b54d4",
+  "fixture_dirty_at_start": false,
+  "agent_commit": "41b5926eb895ecd2a1a894f12dfdd177c49b54d4",
+  "agent_dirty": false,
+  "gate_version": "4",
+  "metrics_scope": "project",
+  "sdk_max_retries": 2,
+  "sonar_version": "9.9.8.100196",
+  "jdk_version": "22.0.2",
+  "maven_version": "Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)\nMaven home: C:\\ProgramData\\chocolatey\\lib\\maven\\apache-maven-3.10.0\nJava version: 22.0.2, vendor: Oracle Corporation, runtime: C:\\Program Files\\Java\\jdk-22\nDefault locale: es_MX, platform encoding: UTF-8, time zone: America/Bogota\nOS name: \"windows 11\", version: \"10.0\", arch: \"amd64\", family: \"windows\"",
+  "python_version": "3.13.1",
+  "tests_tree_sha256_before": "8c66cd47a99eb500f68bea1df9bc333ad26201d01478fbb2aadd793d21f21fe4",
+  "tests_tree_sha256_after": "8c66cd47a99eb500f68bea1df9bc333ad26201d01478fbb2aadd793d21f21fe4",
+  "tests_modified": false,
+  "plan_contract_version": "v2.0-final",
+  "contract_sha256": "9def1c8d3f445b0b96c81b213dd62467e8cf8a406427b90f3c0070456844f4c1",
+  "structural_categories": [
+    "Cat. 2: Reubicación y Acoplamiento",
+    "Cat. 3: Descomposición y Encapsulamiento"
+  ],
+  "dependent_context_files": [],
+  "test_file_hashes": {
+    "src/test/java/com/example/report/ReportBuilderTest.java": "cb1909e0ddcbb761390bc96ecfb7982b534fb41cbeef360fa0e3ec00841cd478"
+  },
+  "dependency_tool_version": "22.0.2",
+  "analysis_warnings": [],
+  "status": "rejected",
+  "failure_stage": "gate",
+  "baseline_project_key": "godclass-report-multifile-baseline",
+  "result_project_key": "godclass-report-multifile-haiku55-v3-r2",
+  "changed_files": [
+    "src/main/java/com/example/report/ReportBuilder.java"
+  ],
+  "recorded_at": "2026-11-20T02:37:10.417675+00:00",
+  "compile_success": true,
+  "tests_success": true,
+  "rollback_performed": true,
+  "verifier_metrics_scope": "project",
+  "evaluation_category": "category_2_review",
+  "net_code_smells_removed": 0,
+  "refactoring_miner_status": "completed",
+  "refactoring_miner_error": null,
+  "refactoring_operations": [
+    {
+      "type": "Extract Method",
+      "description": "Extract Method private appendIndent(sb StringBuilder) : void extracted from public formatTitle(title String) : String in class com.example.report.ReportBuilder",
+      "leftSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 32,
+          "endLine": 40,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "source method declaration before extraction",
+          "codeElement": "public formatTitle(title String) : String"
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 35,
+          "endLine": 35,
+          "startColumn": 13,
+          "endColumn": 28,
+          "codeElementType": "EXPRESSION_STATEMENT",
+          "description": "extracted code from source method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 34,
+          "endLine": 36,
+          "startColumn": 9,
+          "endColumn": 10,
+          "codeElementType": "FOR_STATEMENT",
+          "description": "extracted code from source method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 34,
+          "endLine": 36,
+          "startColumn": 42,
+          "endColumn": 10,
+          "codeElementType": "BLOCK",
+          "description": "extracted code from source method declaration",
+          "codeElement": null
+        }
+      ],
+      "rightSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 49,
+          "endLine": 53,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "extracted method declaration",
+          "codeElement": "private appendIndent(sb StringBuilder) : void"
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 51,
+          "endLine": 51,
+          "startColumn": 13,
+          "endColumn": 28,
+          "codeElementType": "EXPRESSION_STATEMENT",
+          "description": "extracted code to extracted method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 50,
+          "endLine": 52,
+          "startColumn": 9,
+          "endColumn": 10,
+          "codeElementType": "FOR_STATEMENT",
+          "description": "extracted code to extracted method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 50,
+          "endLine": 52,
+          "startColumn": 42,
+          "endColumn": 10,
+          "codeElementType": "BLOCK",
+          "description": "extracted code to extracted method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 32,
+          "endLine": 38,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "source method declaration after extraction",
+          "codeElement": "public formatTitle(title String) : String"
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 34,
+          "endLine": 34,
+          "startColumn": 9,
+          "endColumn": 25,
+          "codeElementType": "METHOD_INVOCATION",
+          "description": "extracted method invocation",
+          "codeElement": "appendIndent(sb)"
+        }
+      ]
+    },
+    {
+      "type": "Extract Method",
+      "description": "Extract Method private appendIndent(sb StringBuilder) : void extracted from public formatLine(line ReportLine) : String in class com.example.report.ReportBuilder",
+      "leftSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 42,
+          "endLine": 51,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "source method declaration before extraction",
+          "codeElement": "public formatLine(line ReportLine) : String"
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 45,
+          "endLine": 45,
+          "startColumn": 13,
+          "endColumn": 28,
+          "codeElementType": "EXPRESSION_STATEMENT",
+          "description": "extracted code from source method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 44,
+          "endLine": 46,
+          "startColumn": 9,
+          "endColumn": 10,
+          "codeElementType": "FOR_STATEMENT",
+          "description": "extracted code from source method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 44,
+          "endLine": 46,
+          "startColumn": 42,
+          "endColumn": 10,
+          "codeElementType": "BLOCK",
+          "description": "extracted code from source method declaration",
+          "codeElement": null
+        }
+      ],
+      "rightSideLocations": [
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 49,
+          "endLine": 53,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "extracted method declaration",
+          "codeElement": "private appendIndent(sb StringBuilder) : void"
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 51,
+          "endLine": 51,
+          "startColumn": 13,
+          "endColumn": 28,
+          "codeElementType": "EXPRESSION_STATEMENT",
+          "description": "extracted code to extracted method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 50,
+          "endLine": 52,
+          "startColumn": 9,
+          "endColumn": 10,
+          "codeElementType": "FOR_STATEMENT",
+          "description": "extracted code to extracted method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 50,
+          "endLine": 52,
+          "startColumn": 42,
+          "endColumn": 10,
+          "codeElementType": "BLOCK",
+          "description": "extracted code to extracted method declaration",
+          "codeElement": null
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 40,
+          "endLine": 47,
+          "startColumn": 5,
+          "endColumn": 6,
+          "codeElementType": "METHOD_DECLARATION",
+          "description": "source method declaration after extraction",
+          "codeElement": "public formatLine(line ReportLine) : String"
+        },
+        {
+          "filePath": "src/main/java/com/example/report/ReportBuilder.java",
+          "startLine": 42,
+          "endLine": 42,
+          "startColumn": 9,
+          "endColumn": 25,
+          "codeElementType": "METHOD_INVOCATION",
+          "description": "extracted method invocation",
+          "codeElement": "appendIndent(sb)"
+        }
+      ]
+    }
+  ],
+  "churn_added_lines": 8,
+  "churn_deleted_lines": 6,
+  "no_candidates": false,
+  "verification_reasons": [
+    "La corrida requiere revisión por regresiones de calidad.",
+    "La cobertura de tests disminuyó."
+  ],
+  "metrics_before": {
+    "cyclomatic_complexity": 13.0,
+    "cognitive_complexity": 4.0,
+    "code_smells_count": 3,
+    "sqale_index_minutes": 30.0,
+    "test_coverage_pct": 97.7,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "metrics_after": {
+    "cyclomatic_complexity": 13.0,
+    "cognitive_complexity": 3.0,
+    "code_smells_count": 3.0,
+    "sqale_index_minutes": 30.0,
+    "test_coverage_pct": 97.6,
+    "duplicated_lines_density": 0.0
+  },
+  "deltas": {
+    "cyclomatic_complexity": 0.0,
+    "cognitive_complexity": -1.0,
+    "code_smells_count": 0.0,
+    "sqale_index_minutes": 0.0,
+    "test_coverage_pct": -0.10000000000000853,
+    "duplicated_lines_density": 0.0
+  }
+}

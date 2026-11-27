@@ -1,0 +1,74 @@
+% Copyright (c) 2019 FLAG lab
+
+\documentclass[american]{misis}
+
+\everymath{\displaystyle}
+
+
+% Commands
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+\newcommand{\model}[1]{\textcolor{black}{}}
+\newcommand{\TODO}[1]{\textcolor{red}{TODO: #1}}
+
+\begin{document}
+
+\termdef{Retrieval-Augmented Generation}
+\specialterm{knowledge graph}
+
+\frontmatter
+\KOMAoptions{open=left}
+\thispagestyle{empty}
+
+\include{title}
+\include{abstract}
+\include{acknowledgements}
+\tableofcontents
+\listoffigures
+
+\KOMAoptions{open=right}
+
+\mainmatter
+\input{chapter-titlepage}
+\include{content/introduction}
+
+
+\input{chapter-titlepage}
+\include{content/estado_arte}
+
+\input{chapter-titlepage}
+\include{content/arquitectura_entorno}
+
+\input{chapter-titlepage}
+\include{content/validacion_instrumento}
+
+\input{chapter-titlepage}
+\include{content/resultados}
+\input{chapter-titlepage}
+\include{content/conclusiones}
+
+
+
+
+
+
+
+%Adding appendices if needed
+\appendix
+\include{appendix/appendix-a}
+
+\backmatter
+\bibliography{bib/local,bib/writing}
+
+\printindex
+\addcontentsline{toc}{chapter}{List of Terms}
+\printindex[symbols]
+\include{acronym}
+\end{document}
+
+\endinput
+
