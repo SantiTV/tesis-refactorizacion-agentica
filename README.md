@@ -63,6 +63,3 @@ Los scripts de `scripts/` leen `workspace/experiments/` para recalcular las cifr
 - Archivos generados: PDF de la tesis, archivos auxiliares de LaTeX, `target/`, `.m2/` y cachés de Python. Se reconstruyen con los comandos de arriba.
 - Credenciales: `.env` y cualquier token. Solo se publica `.env.example`, sin valores.
 
-## Licencia
-
-Pendiente de definir. Hasta entonces, el contenido no tiene licencia de reutilización explícita.
