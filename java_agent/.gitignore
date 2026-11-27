@@ -1,0 +1,51 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Material no publicado (ver README.md)
+.agents/
+workspace/experiments_archivo/
+# Proyecto de prueba del README: solo base/, README.md y plan-override.json se publican
+workspace/prueba-readme-sonar/multi/
+workspace/prueba-readme-sonar/pipeline/
+workspace/prueba-readme-sonar/results.jsonl
+workspace/prueba-readme-sonar/*-output.json
+workspace/prueba-readme-sonar/metrics*
+workspace/fixture-evaluacion-ia/
+workspace/fixtures/tutorials-source/
+scripts/deprecated/
+*-runner.log
+
+*.log
+
+# Java / Maven / Gradle y salidas de SonarQube
+target/
+.m2/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+.scannerwork/
+.sonar/
+report-task.txt
+
+# IDE y sistema operativo
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

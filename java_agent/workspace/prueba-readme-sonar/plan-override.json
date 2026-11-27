@@ -1,0 +1,15 @@
+{
+  "file_plans": {
+    "src/main/java/com/example/demo/validation/PedidoValidator.java": {
+      "refactoring_plan": [
+        {
+          "step": 1,
+          "technique": "Extract Variable",
+          "target_location": "PedidoValidator.java -> esValido",
+          "justification": "Nombrar la condición de formato del email para hacer explícita su intención.",
+          "preservation_rules": ["Conservar el resultado observable de esValido.", "Conservar la firma pública."]
+        }
+      ]
+    }
+  }
+}

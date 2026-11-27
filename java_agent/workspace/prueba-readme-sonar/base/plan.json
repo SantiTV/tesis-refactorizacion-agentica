@@ -1,0 +1,24 @@
+{
+  "target_file": "java_agent\\workspace\\prueba-readme-sonar\\base\\src\\main\\java\\com\\example\\demo\\service\\CheckoutService.java",
+  "baseline_metrics": {
+    "cyclomatic_complexity": 4.0,
+    "cognitive_complexity": 2.0,
+    "code_smells_count": 1,
+    "sqale_index_minutes": 5.0,
+    "test_coverage_pct": 66.7,
+    "maintainability_rating": "1.0",
+    "duplicated_lines_density": 0.0
+  },
+  "refactoring_plan": [
+    {
+      "step": 1,
+      "technique": "Remove Unused Parameter",
+      "target_location": "CheckoutService.java -> montoExcedeLimite -> Remove this unused method parameter \"moneda\".",
+      "justification": "Eliminar un parámetro que el método no usa.",
+      "preservation_rules": [
+        "Modificar únicamente la zona indicada por el plan.",
+        "No eliminar lógica, anotaciones ni aserciones."
+      ]
+    }
+  ]
+}
